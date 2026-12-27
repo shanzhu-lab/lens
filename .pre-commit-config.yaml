@@ -1,0 +1,64 @@
+exclude: ^(package-lock\.json|(notices|vendor|LICENSES)/.*|LICENSE-.*)$
+repos:
+  - repo: builtin
+    hooks:
+      - id: check-added-large-files
+      - id: check-merge-conflict
+      - id: check-json
+        exclude: ^tsconfig\.json$
+      - id: check-toml
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+
+  - repo: local
+    hooks:
+      - id: treefmt
+        name: treefmt
+        entry: treefmt --fail-on-change
+        language: system
+        pass_filenames: false
+      - id: typos
+        name: typos
+        entry: typos --force-exclude
+        language: system
+        types: [text]
+      - id: reuse
+        name: reuse lint
+        entry: reuse lint
+        language: system
+        always_run: true
+        pass_filenames: false
+      - id: statix
+        name: statix
+        entry: statix check
+        language: system
+        files: \.nix$
+        pass_filenames: false
+      - id: deadnix
+        name: deadnix
+        entry: deadnix --fail
+        language: system
+        types: [nix]
+      - id: actionlint
+        name: actionlint
+        entry: actionlint
+        language: system
+        files: ^\.github/workflows/
+      - id: zizmor
+        name: zizmor
+        entry: zizmor --offline
+        language: system
+        files: ^\.github/
+      - id: eslint
+        name: eslint and prettier
+        entry: npm run --silent lint
+        language: system
+        files: \.(ts|svelte|css|html)$
+        pass_filenames: false
+      - id: svelte-check
+        name: svelte-check
+        entry: npm run --silent check
+        language: system
+        files: \.(ts|svelte)$
+        pass_filenames: false

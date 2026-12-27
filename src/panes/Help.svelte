@@ -1,0 +1,242 @@
+<script lang="ts">
+	import {
+		data,
+		impressum,
+		loadLicense,
+		loadNotice,
+		loadSoftware,
+		models,
+		organization,
+		sourceCode,
+		type Credit
+	} from '../credits';
+	import cross from './art/close.webp';
+	import questionMark from './art/help.webp';
+	import { squish } from './squish';
+
+	interface Props {
+		/** Whether the page is open, over everything but its button. */
+		open: boolean;
+	}
+	let { open = $bindable() }: Props = $props();
+
+	const licenses = [...new Set([...data, ...models].map(({ license }) => license))];
+
+	function closeOnEscape({ key }: KeyboardEvent): void {
+		if (key === 'Escape') open = false;
+	}
+
+	function nameOf(repository: string): string {
+		return new URL(repository).pathname.slice(1);
+	}
+</script>
+
+<svelte:window onkeydown={closeOnEscape} />
+
+{#snippet link(address: string, title: string)}
+	<a href={address} target="_blank" rel="noreferrer">{title}</a>
+{/snippet}
+
+{#snippet text(title: string, load: () => Promise<string>)}
+	<details>
+		<summary><span>{title}</span></summary>
+		{#await load()}
+			<p>Loading</p>
+		{:then loaded}
+			<pre>{loaded}</pre>
+		{:catch error}
+			<p>{String(error)}</p>
+		{/await}
+	</details>
+{/snippet}
+
+{#snippet credit({ title, author, source, license, change, repository, notice }: Credit)}
+	<li>
+		{@render link(source, title)} by {author}, {license}: {change}.
+		{#if repository}Built in {@render link(repository, nameOf(repository))}.{/if}
+		{#if notice}{@render text('Notice', () => loadNotice(notice))}{/if}
+	</li>
+{/snippet}
+
+<button
+	aria-label={open ? 'Close help and credits' : 'Help and credits'}
+	aria-expanded={open}
+	onclick={() => (open = !open)}
+	{@attach squish}
+>
+	<img src={questionMark} alt="" hidden={open} />
+	<img src={cross} alt="" hidden={!open} />
+</button>
+
+{#if open}
+	<article aria-label="Help and credits">
+		<header><h1>Shanzhu Lens</h1></header>
+		<div class="content">
+			<p>
+				Shanzhu Lens explains the Chinese characters around you. Point it at a sign, a menu or a page, and tap a word.
+			</p>
+			<ul>
+				<li>Take a picture, open one, or write a text.</li>
+				<li>Pinch to zoom, drag to move, and tap a word.</li>
+				<li>Pick a character of the word, and tap its parts to walk on.</li>
+			</ul>
+			<p>
+				A part gives its character the <b class="meaning">meaning</b>, the <b class="sound">sound</b>,
+				<b class="both">both</b> or <b class="neither">neither</b>.
+			</p>
+			<p class="privacy">
+				<strong>
+					Your pictures and texts are never uploaded and never stored. Text is recognized on your device.
+				</strong>
+			</p>
+
+			<section class="install">
+				<h2>Install</h2>
+				<p>Put Shanzhu Lens on your Home Screen to open it like an app, full screen and without a connection.</p>
+				<ul>
+					<li>
+						<b>iPhone and iPad</b>: in Safari, tap Share, then <b>Add to Home Screen</b>. Share may be behind the
+						<b>⋯</b> button, and Add to Home Screen behind <b>View More</b>.
+					</li>
+					<li><b>Android</b>: in Chrome, tap <b>⋮</b>, then <b>Add to Home screen</b> or <b>Install app</b>.</li>
+				</ul>
+				<p>Then open it from there once with a connection and let it load. After that it works without one.</p>
+			</section>
+
+			<h2>Data and Acknowledgements</h2>
+			<ul>
+				{#each data as dataset (dataset.title)}{@render credit(dataset)}{/each}
+			</ul>
+			<p>
+				The source code of Shanzhu Lens is at {@render link(sourceCode, 'github.com/shanzhu-lab/lens')}, and the public
+				projects of Shanzhu are at {@render link(organization, 'github.com/shanzhu-lab')}.
+			</p>
+			<h2>Models</h2>
+			<ul>
+				{#each models as model (model.title)}{@render credit(model)}{/each}
+			</ul>
+			<h2>Licenses</h2>
+			{#each licenses as license (license)}{@render text(license, () => loadLicense(license))}{/each}
+			<h2>Software</h2>
+			{#await loadSoftware() then packages}
+				{#each packages as { name, version, license, text: terms } (name)}
+					{@render text(`${name} ${version}, ${license}`, () => Promise.resolve(terms))}
+				{/each}
+			{:catch error}
+				<p>{String(error)}</p>
+			{/await}
+			<h2>FAQ</h2>
+			<details>
+				<summary><span>Why does the page look like modeling clay?</span></summary>
+				<p>Why not?</p>
+			</details>
+			<p>{@render link(impressum, 'Impressum')}</p>
+		</div>
+	</article>
+{/if}
+
+<style>
+	button {
+		z-index: 4;
+		grid-area: 1 / 1;
+		place-self: start end;
+		width: 3.75rem;
+		height: 3.75rem;
+		margin: 0.35rem;
+		filter: drop-shadow(0 3px 4px rgb(15 5 35 / 0.4));
+	}
+	img {
+		width: 100%;
+		height: 100%;
+		-webkit-user-drag: none;
+		-webkit-touch-callout: none;
+	}
+	img:not([hidden]) {
+		display: block;
+	}
+	article {
+		position: absolute;
+		z-index: 3;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		background: var(--surface);
+	}
+	header {
+		display: flex;
+		flex: none;
+		align-items: center;
+		height: calc(var(--top) + 4.45rem);
+		padding: var(--top) calc(1rem + env(safe-area-inset-right)) 0 calc(1rem + env(safe-area-inset-left));
+		border-bottom: 1.5px solid var(--line);
+	}
+	.content {
+		flex: 1;
+		min-height: 0;
+		padding: 0.6rem calc(1rem + env(safe-area-inset-right)) calc(1rem + env(safe-area-inset-bottom))
+			calc(1rem + env(safe-area-inset-left));
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+	h1,
+	h2 {
+		margin: 0;
+		color: var(--accent);
+		font-size: 1.5rem;
+		font-weight: 800;
+	}
+	h2 {
+		margin-top: 1.5rem;
+		font-size: 1.1rem;
+	}
+	ul {
+		margin: 0.4rem 0;
+		padding-left: 1.2rem;
+	}
+	li {
+		margin: 0.3rem 0;
+	}
+	@media (display-mode: standalone) {
+		.install {
+			display: none;
+		}
+	}
+	.privacy {
+		padding: 0.6rem 0.8rem;
+		border-radius: var(--kneaded);
+		background: var(--accent);
+		color: var(--surface);
+	}
+	details {
+		margin: 0.4rem 0;
+		padding: 0 0.8rem;
+		border: 1.5px solid var(--line);
+		border-radius: var(--kneaded);
+		background: var(--plate);
+	}
+	summary {
+		padding: 0.35rem 0;
+		cursor: pointer;
+	}
+	summary span {
+		margin-left: 0.4rem;
+	}
+	pre {
+		margin: 0.25rem 0 0.6rem;
+		font-size: 0.75rem;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+	.meaning {
+		color: var(--meaning);
+	}
+	.sound {
+		color: var(--sound);
+	}
+	.both {
+		color: var(--both);
+	}
+	.neither {
+		color: var(--neither);
+	}
+</style>

@@ -1,0 +1,109 @@
+:root {
+	--rind: #4a3189;
+	--dough: #5a409c;
+	--surface: #fbf1de;
+	--plate: #f3e5c9;
+	--field: #fffaf0;
+	--line: #dccba6;
+	--ink: #2d1b49;
+	--muted: #6e5d4a;
+	--accent: #5a3a9c;
+	--pick: #a9c267;
+	--pick-ink: #22300c;
+	--cream: #fbf1de;
+	--night: #181320;
+	--meaning-dough: #a8412f;
+	--sound-dough: #2f6a7c;
+	--both-dough: #6a469f;
+	--neither-dough: #7d5c17;
+	--meaning: var(--meaning-dough);
+	--sound: var(--sound-dough);
+	--both: var(--both-dough);
+	--neither: var(--neither-dough);
+	--font: ui-rounded, system-ui, -apple-system, sans-serif;
+	--font-hanzi: 'PingFang SC', 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif;
+	--text-size: 0.9375rem;
+	--lead-size: 1.0625rem;
+	--tag-size: 0.7rem;
+	--goods-block: 0.7rem;
+	--goods-inline: 1rem;
+	--kneaded: 0.8rem 0.7rem 0.85rem 0.65rem / 0.7rem 0.8rem 0.65rem 0.85rem;
+	--relief:
+		inset 0 2px 2px rgb(255 255 255 / 0.35), inset 0 -3px 4px rgb(30 10 50 / 0.22), 0 2px 3px rgb(40 20 30 / 0.28);
+	color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--surface: #211833;
+		--plate: #2c2142;
+		--field: #160f24;
+		--line: #453763;
+		--ink: #f3e8d6;
+		--muted: #b3a5bd;
+		--accent: #bda2f2;
+		--meaning: #f0937f;
+		--sound: #82c3d6;
+		--both: #c3a4f0;
+		--neither: #ddb765;
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	height: 100%;
+	margin: 0;
+	overflow: hidden;
+	overscroll-behavior: none;
+	touch-action: pan-x pan-y;
+}
+
+body {
+	background: var(--dough);
+	color: var(--ink);
+	font: 16px/1.4 var(--font);
+	-webkit-text-size-adjust: 100%;
+	-webkit-tap-highlight-color: transparent;
+}
+
+button,
+textarea {
+	color: inherit;
+	font: inherit;
+}
+
+button {
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+}
+
+button:disabled {
+	opacity: 0.3;
+	cursor: default;
+}
+
+a {
+	color: inherit;
+}
+
+.lump {
+	border-radius: var(--kneaded);
+	background: radial-gradient(130% 150% at 22% 0%, rgb(255 255 255 / 0.2), transparent 65%) var(--lump, var(--line));
+	box-shadow:
+		inset 0.06em 0.1em 0.14em rgb(255 255 255 / 0.22),
+		inset -0.06em -0.14em 0.24em rgb(30 10 50 / 0.3),
+		0.05em 0.12em 0.2em rgb(20 8 35 / 0.45);
+	color: var(--lump-ink, var(--ink));
+}
+
+:lang(zh) {
+	font-family: var(--font-hanzi);
+}

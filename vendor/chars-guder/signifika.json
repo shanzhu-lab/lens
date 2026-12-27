@@ -1,0 +1,1537 @@
+{
+ "meta": {
+  "schema": 1,
+  "source": "https://blogs.fu-berlin.de/andreasguder-hanzi/die-60-wichtigsten-signifika-der-chinesischen-schrift/",
+  "fetched": "2026-09-18",
+  "author": "Andreas Guder 顾安达",
+  "license": "CC-BY-SA-4.0",
+  "notice": "Adapted from Die 60 wichtigsten Signifika der chinesischen Schrift by Andreas Guder 顾安达, under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/): his table taken apart into one entry per Signifikum and form, and the characters he names in brackets and the older forms his prose uses added. Changed by chars-guder (https://github.com/shanzhu-lab/chars-guder), and under CC BY-SA 4.0 as well.",
+  "count": 61
+ },
+ "signifika": [
+  {
+   "id": 1,
+   "group": "Die fünf Grundelemente",
+   "meaning": "Wasser",
+   "forms": [
+    {
+     "glyph": "氵",
+     "name": "sāndiǎnshuǐ",
+     "count": 216,
+     "examples": [
+      "法",
+      "汉",
+      "衍"
+     ],
+     "radical": 40
+    },
+    {
+     "glyph": "水",
+     "name": "shuǐ",
+     "count": 8,
+     "examples": [
+      "冰",
+      "泵",
+      "泰"
+     ],
+     "radical": 125
+    }
+   ],
+   "named": [
+    "水"
+   ],
+   "aliases": [],
+   "fields": "fließen, Wasser, Flüssigkeit"
+  },
+  {
+   "id": 2,
+   "group": "Die fünf Grundelemente",
+   "meaning": "Erde",
+   "forms": [
+    {
+     "glyph": "土",
+     "name": "tǔ / títǔpáng",
+     "count": 85,
+     "examples": [
+      "在",
+      "地",
+      "增"
+     ],
+     "radical": 49
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Bauwerke"
+  },
+  {
+   "id": 3,
+   "group": "Die fünf Grundelemente",
+   "meaning": "Feuer",
+   "forms": [
+    {
+     "glyph": "火",
+     "name": "huǒ(zìpáng)",
+     "count": 63,
+     "examples": [
+      "烧",
+      "炎",
+      "烫"
+     ],
+     "radical": 83
+    },
+    {
+     "glyph": "灬",
+     "name": "sìdiǎndǐ",
+     "count": 19,
+     "examples": [
+      "点",
+      "然",
+      "热"
+     ],
+     "radical": 80
+    }
+   ],
+   "named": [
+    "火"
+   ],
+   "aliases": [],
+   "fields": "Feuer / kochen"
+  },
+  {
+   "id": 4,
+   "group": "Die fünf Grundelemente",
+   "meaning": "Metall",
+   "forms": [
+    {
+     "glyph": "钅",
+     "name": "jīnzìpáng",
+     "count": 83,
+     "examples": [
+      "铁",
+      "钱",
+      "衔"
+     ],
+     "radical": 147
+    },
+    {
+     "glyph": "金",
+     "name": "jīnzìdǐ",
+     "count": 83,
+     "examples": [
+      "鉴",
+      "銮",
+      "鑫"
+     ],
+     "radical": 147
+    }
+   ],
+   "named": [
+    "金"
+   ],
+   "aliases": [
+    "釒"
+   ],
+   "fields": "metallene Gegenstände / chemische Elemente"
+  },
+  {
+   "id": 5,
+   "group": "Die fünf Grundelemente",
+   "meaning": "Holz",
+   "forms": [
+    {
+     "glyph": "木",
+     "name": "mùzìpáng",
+     "count": 154,
+     "examples": [
+      "机",
+      "柴",
+      "李"
+     ],
+     "radical": 94
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Bäume / Obst / hölzerne Gegenstände"
+  },
+  {
+   "id": 6,
+   "group": "Himmel",
+   "meaning": "Sonne",
+   "forms": [
+    {
+     "glyph": "日",
+     "name": "rìzìpáng /-tóu/ -dǐ",
+     "count": 68,
+     "examples": [
+      "时",
+      "间",
+      "普"
+     ],
+     "radical": 103
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Zeit / Helligkeit"
+  },
+  {
+   "id": 7,
+   "group": "Himmel",
+   "meaning": "Regen",
+   "forms": [
+    {
+     "glyph": "雨",
+     "name": "yǔzìtóu",
+     "count": 16,
+     "examples": [
+      "需",
+      "露",
+      "雷"
+     ],
+     "radical": 204
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Wetterphänomene"
+  },
+  {
+   "id": 8,
+   "group": "Himmel",
+   "meaning": "Eis",
+   "forms": [
+    {
+     "glyph": "冫",
+     "name": "liǎngdiǎnshuǐ",
+     "count": 22,
+     "examples": [
+      "冻",
+      "冰",
+      "冬"
+     ],
+     "radical": 8
+    }
+   ],
+   "named": [
+    "冰"
+   ],
+   "aliases": [],
+   "fields": "Kälte"
+  },
+  {
+   "id": 9,
+   "group": "Mensch",
+   "meaning": "Mensch",
+   "forms": [
+    {
+     "glyph": "亻",
+     "name": "dānrénpáng",
+     "count": 130,
+     "examples": [
+      "他",
+      "仁",
+      "做"
+     ],
+     "radical": 21
+    },
+    {
+     "glyph": "人",
+     "name": "rénzìtóu",
+     "count": 19,
+     "examples": [
+      "从",
+      "队",
+      "余"
+     ],
+     "radical": 23
+    }
+   ],
+   "named": [
+    "人"
+   ],
+   "aliases": [],
+   "fields": "Menschliche Beziehungen und Tätigkeiten"
+  },
+  {
+   "id": 10,
+   "group": "Mensch",
+   "meaning": "Fuß",
+   "forms": [
+    {
+     "glyph": "⻊",
+     "name": "zúzìpáng",
+     "count": 32,
+     "examples": [
+      "路",
+      "跟",
+      "跑"
+     ],
+     "radical": 196
+    },
+    {
+     "glyph": "足",
+     "name": "zú",
+     "count": 32,
+     "examples": [
+      "路",
+      "跟",
+      "跑"
+     ],
+     "radical": 196
+    }
+   ],
+   "named": [
+    "足"
+   ],
+   "aliases": [],
+   "fields": "Fortbewegung"
+  },
+  {
+   "id": 11,
+   "group": "Mensch",
+   "meaning": "laufen",
+   "forms": [
+    {
+     "glyph": "辶",
+     "name": "zǒuzhīpáng (chuò)",
+     "count": 72,
+     "examples": [
+      "这",
+      "过",
+      "进"
+     ],
+     "radical": 47
+    },
+    {
+     "glyph": "走",
+     "name": "zǒuzìpáng",
+     "count": 14,
+     "examples": [
+      "起",
+      "越",
+      "超"
+     ],
+     "radical": 189
+    }
+   ],
+   "named": [
+    "辵",
+    "走"
+   ],
+   "aliases": [
+    "⻌"
+   ],
+   "fields": "schnelle Fortbewegung"
+  },
+  {
+   "id": 12,
+   "group": "Mensch",
+   "meaning": "Weg",
+   "forms": [
+    {
+     "glyph": "彳",
+     "name": "shuāngrénpáng",
+     "count": 19,
+     "examples": [
+      "行",
+      "得",
+      "很"
+     ],
+     "radical": 62
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Fortbewegung, Weg"
+  },
+  {
+   "id": 13,
+   "group": "Mensch",
+   "meaning": "stehen",
+   "forms": [
+    {
+     "glyph": "立",
+     "name": "lìzìpáng",
+     "count": 18,
+     "examples": [
+      "位",
+      "端",
+      "站"
+     ],
+     "radical": 126
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Position"
+  },
+  {
+   "id": 14,
+   "group": "Mensch",
+   "meaning": "Hand",
+   "forms": [
+    {
+     "glyph": "扌",
+     "name": "tíshǒupáng",
+     "count": 182,
+     "examples": [
+      "把",
+      "提",
+      "挺"
+     ],
+     "radical": 55
+    },
+    {
+     "glyph": "手",
+     "name": "shǒu",
+     "count": 8,
+     "examples": [
+      "拿",
+      "掌",
+      "摩"
+     ],
+     "radical": 111
+    }
+   ],
+   "named": [
+    "手"
+   ],
+   "aliases": [],
+   "fields": "Handbewegungen / Tätigkeiten"
+  },
+  {
+   "id": 15,
+   "group": "Mensch",
+   "meaning": "schlagende Hand",
+   "forms": [
+    {
+     "glyph": "攵",
+     "name": "fǎnwénpáng",
+     "count": 25,
+     "examples": [
+      "政",
+      "数",
+      "教"
+     ],
+     "radical": 113
+    }
+   ],
+   "named": [
+    "攴"
+   ],
+   "aliases": [],
+   "fields": "regieren / bestimmen"
+  },
+  {
+   "id": 16,
+   "group": "Mensch",
+   "meaning": "Mund",
+   "forms": [
+    {
+     "glyph": "口",
+     "name": "kǒu(zìpáng)",
+     "count": 194,
+     "examples": [
+      "和",
+      "叫",
+      "告"
+     ],
+     "radical": 58
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "sprechen / (Modalpartikeln)"
+  },
+  {
+   "id": 17,
+   "group": "Mensch",
+   "meaning": "sprechen",
+   "forms": [
+    {
+     "glyph": "讠",
+     "name": "yánzìpáng",
+     "count": 88,
+     "examples": [
+      "说",
+      "谜",
+      "辩"
+     ],
+     "radical": 10
+    },
+    {
+     "glyph": "言",
+     "name": "yánzìdǐ",
+     "count": 9,
+     "examples": [
+      "警",
+      "誉",
+      "信"
+     ],
+     "radical": 185
+    }
+   ],
+   "named": [
+    "言"
+   ],
+   "aliases": [
+    "訁"
+   ],
+   "fields": "Worte / Verben des Sprechens"
+  },
+  {
+   "id": 18,
+   "group": "Mensch",
+   "meaning": "offener Mund",
+   "forms": [
+    {
+     "glyph": "欠",
+     "name": "qiànzìpáng",
+     "count": 19,
+     "examples": [
+      "次",
+      "欢",
+      "歌"
+     ],
+     "radical": 120
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "den Mund öffnen / Mangel"
+  },
+  {
+   "id": 19,
+   "group": "Mensch",
+   "meaning": "Essen",
+   "forms": [
+    {
+     "glyph": "饣",
+     "name": "shízìpáng",
+     "count": 22,
+     "examples": [
+      "饭",
+      "馆",
+      "饲"
+     ],
+     "radical": 68
+    },
+    {
+     "glyph": "食",
+     "name": "shízìdǐ",
+     "count": 2,
+     "examples": [
+      "餐",
+      "飨",
+      "饕"
+     ],
+     "radical": 68
+    }
+   ],
+   "named": [
+    "食"
+   ],
+   "aliases": [
+    "飠"
+   ],
+   "fields": "Essen, Nahrungsmittel"
+  },
+  {
+   "id": 20,
+   "group": "Mensch",
+   "meaning": "Auge",
+   "forms": [
+    {
+     "glyph": "目",
+     "name": "mùzìpáng",
+     "count": 38,
+     "examples": [
+      "眼",
+      "看",
+      "督"
+     ],
+     "radical": 141
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "sehen"
+  },
+  {
+   "id": 21,
+   "group": "Mensch",
+   "meaning": "Ohr",
+   "forms": [
+    {
+     "glyph": "耳",
+     "name": "ěrzìpáng",
+     "count": 17,
+     "examples": [
+      "取",
+      "聪",
+      "闻"
+     ],
+     "radical": 163
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "hören, erfahren"
+  },
+  {
+   "id": 22,
+   "group": "Mensch",
+   "meaning": "Nase",
+   "forms": [
+    {
+     "glyph": "自",
+     "name": "zì",
+     "count": 6,
+     "examples": [
+      "首",
+      "息",
+      "鼻"
+     ],
+     "radical": 180
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Nase, riechen"
+  },
+  {
+   "id": 23,
+   "group": "Mensch",
+   "meaning": "Kopf",
+   "forms": [
+    {
+     "glyph": "页",
+     "name": "yèzìpáng",
+     "count": 29,
+     "examples": [
+      "题",
+      "领",
+      "嚣"
+     ],
+     "radical": 170
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Kopf / Spitze"
+  },
+  {
+   "id": 24,
+   "group": "Mensch",
+   "meaning": "Herz",
+   "forms": [
+    {
+     "glyph": "忄",
+     "name": "shùxīnpáng",
+     "count": 69,
+     "examples": [
+      "性",
+      "情",
+      "快"
+     ],
+     "radical": 41
+    },
+    {
+     "glyph": "心",
+     "name": "xīnzìdǐ",
+     "count": 53,
+     "examples": [
+      "思",
+      "想",
+      "慕"
+     ],
+     "radical": 81
+    }
+   ],
+   "named": [
+    "心"
+   ],
+   "aliases": [],
+   "fields": "Gefühle / Emotionen"
+  },
+  {
+   "id": 25,
+   "group": "Mensch",
+   "meaning": "Fleisch / Mond",
+   "forms": [
+    {
+     "glyph": "月",
+     "name": "yuèzìpáng (ròu)",
+     "count": 92,
+     "examples": [
+      "服",
+      "有",
+      "肾"
+     ],
+     "radical": 118
+    }
+   ],
+   "named": [
+    "肉",
+    "月"
+   ],
+   "aliases": [],
+   "fields": "Organe des Körpers Zeiträume"
+  },
+  {
+   "id": 26,
+   "group": "Mensch",
+   "meaning": "Frau",
+   "forms": [
+    {
+     "glyph": "女",
+     "name": "nǚzìpáng",
+     "count": 73,
+     "examples": [
+      "好",
+      "要",
+      "妆"
+     ],
+     "radical": 73
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Frauen / Frauen zugeschr. Eigenschaften"
+  },
+  {
+   "id": 27,
+   "group": "Mensch",
+   "meaning": "Kind",
+   "forms": [
+    {
+     "glyph": "子",
+     "name": "zǐzìpáng",
+     "count": 21,
+     "examples": [
+      "孩",
+      "李",
+      "孕"
+     ],
+     "radical": 74
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Kind"
+  },
+  {
+   "id": 28,
+   "group": "Mensch",
+   "meaning": "Leiche",
+   "forms": [
+    {
+     "glyph": "尸",
+     "name": "shīzìtóu",
+     "count": 20,
+     "examples": [
+      "展",
+      "层",
+      "属"
+     ],
+     "radical": 67
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "leblos / Exkremente"
+  },
+  {
+   "id": 29,
+   "group": "Kultur",
+   "meaning": "Dach",
+   "forms": [
+    {
+     "glyph": "宀",
+     "name": "bǎogàitóu",
+     "count": 46,
+     "examples": [
+      "安",
+      "定",
+      "家"
+     ],
+     "radical": 45
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Ruhe / Ordnung"
+  },
+  {
+   "id": 30,
+   "group": "Kultur",
+   "meaning": "Höhle",
+   "forms": [
+    {
+     "glyph": "穴",
+     "name": "xuébǎogài",
+     "count": 21,
+     "examples": [
+      "空",
+      "究",
+      "突"
+     ],
+     "radical": 128
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Hohlräume / Leere"
+  },
+  {
+   "id": 31,
+   "group": "Kultur",
+   "meaning": "breit",
+   "forms": [
+    {
+     "glyph": "广",
+     "name": "guǎngzìpáng",
+     "count": 28,
+     "examples": [
+      "应",
+      "府",
+      "底"
+     ],
+     "radical": 44
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "große Gebäude"
+  },
+  {
+   "id": 32,
+   "group": "Kultur",
+   "meaning": "Tor",
+   "forms": [
+    {
+     "glyph": "门",
+     "name": "ménzìkuàng",
+     "count": 23,
+     "examples": [
+      "问",
+      "闭",
+      "闪"
+     ],
+     "radical": 46
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Eingang (oft auch Phonetikum!)"
+  },
+  {
+   "id": 33,
+   "group": "Kultur",
+   "meaning": "Rahmen",
+   "forms": [
+    {
+     "glyph": "囗",
+     "name": "fāngkuàngr",
+     "count": 15,
+     "examples": [
+      "国",
+      "园",
+      "图"
+     ],
+     "radical": 59
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Einfassung, Abgeschlossenheit"
+  },
+  {
+   "id": 34,
+   "group": "Kultur",
+   "meaning": "Erdwall, Hügelkette",
+   "forms": [
+    {
+     "glyph": "阝",
+     "name": "fùzìpáng / zuǒ’ěrduǒpáng",
+     "count": 39,
+     "examples": [
+      "队",
+      "际",
+      "阶"
+     ],
+     "radical": 33
+    }
+   ],
+   "named": [
+    "阜"
+   ],
+   "aliases": [
+    "⻏",
+    "⻖"
+   ],
+   "fields": "Grenze"
+  },
+  {
+   "id": 35,
+   "group": "Kultur",
+   "meaning": "Stadt",
+   "forms": [
+    {
+     "glyph": "阝",
+     "name": "yì / yòu’ěrduǒpáng",
+     "count": 24,
+     "examples": [
+      "部",
+      "都",
+      "那"
+     ],
+     "radical": 34
+    }
+   ],
+   "named": [
+    "邑"
+   ],
+   "aliases": [
+    "⻏",
+    "⻖"
+   ],
+   "fields": "Gebiet / Wohnort / Familiennamen"
+  },
+  {
+   "id": 36,
+   "group": "Kultur",
+   "meaning": "Werkzeug",
+   "forms": [
+    {
+     "glyph": "工",
+     "name": "gōng",
+     "count": 19,
+     "examples": [
+      "式",
+      "差",
+      "巧"
+     ],
+     "radical": 48
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Arbeit (oft auch Phonetikum!)"
+  },
+  {
+   "id": 37,
+   "group": "Kultur",
+   "meaning": "Jade",
+   "forms": [
+    {
+     "glyph": "王",
+     "name": "wángzìpáng",
+     "count": 40,
+     "examples": [
+      "玩",
+      "理",
+      "球"
+     ],
+     "radical": 88
+    },
+    {
+     "glyph": "玉",
+     "name": "yù",
+     "count": 5,
+     "examples": [
+      "国",
+      "宝",
+      "全"
+     ],
+     "radical": 131
+    }
+   ],
+   "named": [
+    "玉"
+   ],
+   "aliases": [],
+   "fields": "kostbar, Schmuckstück, spielen, Spielzeug"
+  },
+  {
+   "id": 38,
+   "group": "Kultur",
+   "meaning": "Seide",
+   "forms": [
+    {
+     "glyph": "纟",
+     "name": "jiǎosīpáng",
+     "count": 78,
+     "examples": [
+      "经",
+      "给",
+      "紧"
+     ],
+     "radical": 77
+    }
+   ],
+   "named": [
+    "丝",
+    "糸"
+   ],
+   "aliases": [
+    "糹"
+   ],
+   "fields": "Textilien / komplexe Gegenstände u. Sachverhalte"
+  },
+  {
+   "id": 39,
+   "group": "Kultur",
+   "meaning": "Tuch",
+   "forms": [
+    {
+     "glyph": "巾",
+     "name": "jīn",
+     "count": 25,
+     "examples": [
+      "常",
+      "布",
+      "席"
+     ],
+     "radical": 57
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Stoff"
+  },
+  {
+   "id": 40,
+   "group": "Kultur",
+   "meaning": "Kleidung",
+   "forms": [
+    {
+     "glyph": "衤",
+     "name": "yīzìpáng",
+     "count": 23,
+     "examples": [
+      "被",
+      "初",
+      "补"
+     ],
+     "radical": 129
+    },
+    {
+     "glyph": "衣",
+     "name": "yī",
+     "count": 14,
+     "examples": [
+      "装",
+      "衰",
+      "裁"
+     ],
+     "radical": 161
+    }
+   ],
+   "named": [
+    "衣"
+   ],
+   "aliases": [],
+   "fields": "Kleidung"
+  },
+  {
+   "id": 41,
+   "group": "Kultur",
+   "meaning": "Altar",
+   "forms": [
+    {
+     "glyph": "礻",
+     "name": "shìzìpáng",
+     "count": 21,
+     "examples": [
+      "福",
+      "礼",
+      "神"
+     ],
+     "radical": 87
+    },
+    {
+     "glyph": "示",
+     "name": "shì",
+     "count": 10,
+     "examples": [
+      "标",
+      "宗",
+      "禁"
+     ],
+     "radical": 132
+    }
+   ],
+   "named": [
+    "示"
+   ],
+   "aliases": [],
+   "fields": "Rituale / Religion"
+  },
+  {
+   "id": 42,
+   "group": "Kultur",
+   "meaning": "Messer",
+   "forms": [
+    {
+     "glyph": "刂",
+     "name": "lìdāopáng",
+     "count": 37,
+     "examples": [
+      "制",
+      "利",
+      "刮"
+     ],
+     "radical": 17
+    },
+    {
+     "glyph": "刀",
+     "name": "dāo",
+     "count": 10,
+     "examples": [
+      "分",
+      "切",
+      "初"
+     ],
+     "radical": 27
+    }
+   ],
+   "named": [
+    "刀"
+   ],
+   "aliases": [],
+   "fields": "schneiden / ordnen, trennen"
+  },
+  {
+   "id": 43,
+   "group": "Kultur",
+   "meaning": "Kraft",
+   "forms": [
+    {
+     "glyph": "力",
+     "name": "lì",
+     "count": 32,
+     "examples": [
+      "动",
+      "加",
+      "务"
+     ],
+     "radical": 28
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Kraft"
+  },
+  {
+   "id": 44,
+   "group": "Kultur",
+   "meaning": "Geld",
+   "forms": [
+    {
+     "glyph": "贝",
+     "name": "bèizìpáng/bèizìdǐ",
+     "count": 50,
+     "examples": [
+      "贵",
+      "质",
+      "则"
+     ],
+     "radical": 106
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Handel"
+  },
+  {
+   "id": 45,
+   "group": "Kultur",
+   "meaning": "Krankenbett",
+   "forms": [
+    {
+     "glyph": "疒",
+     "name": "bìngzìpáng",
+     "count": 29,
+     "examples": [
+      "病",
+      "痛",
+      "疗"
+     ],
+     "radical": 127
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Krankheiten / Defekte"
+  },
+  {
+   "id": 46,
+   "group": "Kultur",
+   "meaning": "Amphore",
+   "forms": [
+    {
+     "glyph": "酉",
+     "name": "yōu",
+     "count": 27,
+     "examples": [
+      "酸",
+      "配",
+      "酱"
+     ],
+     "radical": 193
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Alkohol / Säure"
+  },
+  {
+   "id": 47,
+   "group": "Kultur",
+   "meaning": "Wagen",
+   "forms": [
+    {
+     "glyph": "车",
+     "name": "chēzìpáng",
+     "count": 35,
+     "examples": [
+      "较",
+      "军",
+      "轮"
+     ],
+     "radical": 100
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Fahrzeuge / Räder"
+  },
+  {
+   "id": 48,
+   "group": "Kultur",
+   "meaning": "Schiff",
+   "forms": [
+    {
+     "glyph": "舟",
+     "name": "zhōuzìpáng",
+     "count": 12,
+     "examples": [
+      "般",
+      "船",
+      "盘"
+     ],
+     "radical": 182
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Schiffe"
+  },
+  {
+   "id": 49,
+   "group": "Tiere",
+   "meaning": "Pferd",
+   "forms": [
+    {
+     "glyph": "马",
+     "name": "mǎzìpáng/mǎzìdǐ",
+     "count": 34,
+     "examples": [
+      "骑",
+      "驻",
+      "腾"
+     ],
+     "radical": 75
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Transport (oft auch Phonetikum!)"
+  },
+  {
+   "id": 50,
+   "group": "Tiere",
+   "meaning": "Vogel",
+   "forms": [
+    {
+     "glyph": "鸟",
+     "name": "niǎozìpáng",
+     "count": 13,
+     "examples": [
+      "鸡",
+      "鸭",
+      "鹫"
+     ],
+     "radical": 152
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Vögel"
+  },
+  {
+   "id": 51,
+   "group": "Tiere",
+   "meaning": "Rind",
+   "forms": [
+    {
+     "glyph": "牛",
+     "name": "niúzìpáng",
+     "count": 15,
+     "examples": [
+      "物",
+      "告",
+      "件"
+     ],
+     "radical": 110
+    },
+    {
+     "glyph": "牜",
+     "name": "niúzìpáng",
+     "count": 15,
+     "examples": [
+      "物",
+      "告",
+      "件"
+     ],
+     "radical": 110
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Rind / Gegenstand"
+  },
+  {
+   "id": 52,
+   "group": "Tiere",
+   "meaning": "Kleintier",
+   "forms": [
+    {
+     "glyph": "虫",
+     "name": "chóngzìpáng",
+     "count": 46,
+     "examples": [
+      "虹",
+      "虽",
+      "萤"
+     ],
+     "radical": 174
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Kleintiere (≤ Frosch)"
+  },
+  {
+   "id": 53,
+   "group": "Tiere",
+   "meaning": "Fisch",
+   "forms": [
+    {
+     "glyph": "鱼",
+     "name": "yúzìpáng",
+     "count": 18,
+     "examples": [
+      "鲜",
+      "鲁",
+      "鲤"
+     ],
+     "radical": 210
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Fische"
+  },
+  {
+   "id": 54,
+   "group": "Tiere",
+   "meaning": "Hund",
+   "forms": [
+    {
+     "glyph": "犭",
+     "name": "fǎnquānpáng",
+     "count": 25,
+     "examples": [
+      "犯",
+      "独",
+      "猪"
+     ],
+     "radical": 69
+    },
+    {
+     "glyph": "犬",
+     "name": "quān",
+     "count": 12,
+     "examples": [
+      "器",
+      "献",
+      "突"
+     ],
+     "radical": 96
+    }
+   ],
+   "named": [
+    "犬"
+   ],
+   "aliases": [],
+   "fields": "Säugetiere / wilde Tiere"
+  },
+  {
+   "id": 55,
+   "group": "Pflanzen / Natur",
+   "meaning": "Getreide",
+   "forms": [
+    {
+     "glyph": "禾",
+     "name": "hémùpáng",
+     "count": 42,
+     "examples": [
+      "和",
+      "种",
+      "颖"
+     ],
+     "radical": 149
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Landwirtschaft"
+  },
+  {
+   "id": 56,
+   "group": "Pflanzen / Natur",
+   "meaning": "Reis",
+   "forms": [
+    {
+     "glyph": "米",
+     "name": "mǐzìpáng",
+     "count": 29,
+     "examples": [
+      "料",
+      "精",
+      "粪"
+     ],
+     "radical": 159
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Nahrungsmittel und deren Verarbeitung"
+  },
+  {
+   "id": 57,
+   "group": "Pflanzen / Natur",
+   "meaning": "Gras",
+   "forms": [
+    {
+     "glyph": "艹",
+     "name": "cǎozìtóu",
+     "count": 139,
+     "examples": [
+      "花",
+      "节",
+      "蕉"
+     ],
+     "radical": 50
+    }
+   ],
+   "named": [
+    "草"
+   ],
+   "aliases": [
+    "艸"
+   ],
+   "fields": "Pflanzen"
+  },
+  {
+   "id": 58,
+   "group": "Pflanzen / Natur",
+   "meaning": "Bambus",
+   "forms": [
+    {
+     "glyph": "竹",
+     "name": "zhúzìtóu",
+     "count": 51,
+     "examples": [
+      "等",
+      "笔",
+      "管"
+     ],
+     "radical": 178
+    }
+   ],
+   "named": [
+    "竹"
+   ],
+   "aliases": [],
+   "fields": "Geräte aus Bambus / Schreibarbeit"
+  },
+  {
+   "id": 59,
+   "group": "Pflanzen / Natur",
+   "meaning": "Feld",
+   "forms": [
+    {
+     "glyph": "田",
+     "name": "tiánzìpáng",
+     "count": 25,
+     "examples": [
+      "界",
+      "畦",
+      "备"
+     ],
+     "radical": 142
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Landwirtschaft"
+  },
+  {
+   "id": 60,
+   "group": "Pflanzen / Natur",
+   "meaning": "Berg",
+   "forms": [
+    {
+     "glyph": "山",
+     "name": "shān",
+     "count": 40,
+     "examples": [
+      "岩",
+      "峰",
+      "岛"
+     ],
+     "radical": 60
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Berge und Landschaftsformen"
+  },
+  {
+   "id": 61,
+   "group": "Pflanzen / Natur",
+   "meaning": "Stein",
+   "forms": [
+    {
+     "glyph": "石",
+     "name": "shízìpáng",
+     "count": 55,
+     "examples": [
+      "确",
+      "碧",
+      "泵"
+     ],
+     "radical": 136
+    }
+   ],
+   "named": [],
+   "aliases": [],
+   "fields": "Stein / fest"
+  }
+ ]
+}

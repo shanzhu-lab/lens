@@ -1,0 +1,7 @@
+[files]
+extend-exclude = ["notices/", "vendor/", "LICENSES/", "LICENSE-*", "package-lock.json"]
+
+[default.extend-words]
+Ein = "Ein"
+historisch = "historisch"
+ontext = "ontext"

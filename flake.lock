@@ -1,0 +1,502 @@
+{
+  "nodes": {
+    "characters-small": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-sDmpxHabrDGcDeRZdLhmI3NS5dCt0CabdAWWSWwdejI=",
+        "type": "file",
+        "url": "https://huggingface.co/snowfluke/ppu-paddle-ocr-models/resolve/b703cc4d45acb2fd6efa0f1de1abc2c6d2938730/recognition/ppocrv6_dict.txt"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://huggingface.co/snowfluke/ppu-paddle-ocr-models/resolve/b703cc4d45acb2fd6efa0f1de1abc2c6d2938730/recognition/ppocrv6_dict.txt"
+      }
+    },
+    "characters-tiny": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-VlCoKKYky62IpG3nWSY0Cu1VAp8FA8LMfviSNVZMY5U=",
+        "type": "file",
+        "url": "https://huggingface.co/snowfluke/ppu-paddle-ocr-models/resolve/b703cc4d45acb2fd6efa0f1de1abc2c6d2938730/recognition/ppocrv6_tiny_dict.txt"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://huggingface.co/snowfluke/ppu-paddle-ocr-models/resolve/b703cc4d45acb2fd6efa0f1de1abc2c6d2938730/recognition/ppocrv6_tiny_dict.txt"
+      }
+    },
+    "chars-makemeahanzi": {
+      "inputs": {
+        "crane": "crane",
+        "makemeahanzi": "makemeahanzi",
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-overlay": "rust-overlay",
+        "treefmt-nix": [
+          "treefmt-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797776794,
+        "narHash": "sha256-SdbTtWlbgghCk0i2h1Jek6mHDsyO+nDBBBADOFA1CeI=",
+        "owner": "shanzhu-lab",
+        "repo": "chars-makemeahanzi",
+        "rev": "c5a7bac778baca4a0af71e428406ee9279444808",
+        "type": "github"
+      },
+      "original": {
+        "owner": "shanzhu-lab",
+        "repo": "chars-makemeahanzi",
+        "type": "github"
+      }
+    },
+    "crane": {
+      "locked": {
+        "lastModified": 1797626930,
+        "narHash": "sha256-nyuiKlVSUR0uSPxoChkjRiOyr9zib9OAqIDFeCLYntU=",
+        "owner": "ipetkov",
+        "repo": "crane",
+        "rev": "d34be037e76a38deabf3b0e5605781e667f806f0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipetkov",
+        "repo": "crane",
+        "type": "github"
+      }
+    },
+    "crane_2": {
+      "locked": {
+        "lastModified": 1797626930,
+        "narHash": "sha256-nyuiKlVSUR0uSPxoChkjRiOyr9zib9OAqIDFeCLYntU=",
+        "owner": "ipetkov",
+        "repo": "crane",
+        "rev": "d34be037e76a38deabf3b0e5605781e667f806f0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipetkov",
+        "repo": "crane",
+        "type": "github"
+      }
+    },
+    "crane_3": {
+      "locked": {
+        "lastModified": 1797626930,
+        "narHash": "sha256-nyuiKlVSUR0uSPxoChkjRiOyr9zib9OAqIDFeCLYntU=",
+        "owner": "ipetkov",
+        "repo": "crane",
+        "rev": "d34be037e76a38deabf3b0e5605781e667f806f0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipetkov",
+        "repo": "crane",
+        "type": "github"
+      }
+    },
+    "detection-small": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-0uVhr/2DYJ0GYIwS6RYUvHDt8IYtOKuRGQ/4/q3DQOA=",
+        "type": "file",
+        "url": "https://huggingface.co/snowfluke/ppu-paddle-ocr-models/resolve/b703cc4d45acb2fd6efa0f1de1abc2c6d2938730/detection/PP-OCRv6_small_det.onnx"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://huggingface.co/snowfluke/ppu-paddle-ocr-models/resolve/b703cc4d45acb2fd6efa0f1de1abc2c6d2938730/detection/PP-OCRv6_small_det.onnx"
+      }
+    },
+    "detection-tiny": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-8Kr+EyPInNT3BBMTzcfgJ1n0CEhR3peK59bBkQienWo=",
+        "type": "file",
+        "url": "https://huggingface.co/snowfluke/ppu-paddle-ocr-models/resolve/b703cc4d45acb2fd6efa0f1de1abc2c6d2938730/detection/PP-OCRv6_tiny_det.onnx"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://huggingface.co/snowfluke/ppu-paddle-ocr-models/resolve/b703cc4d45acb2fd6efa0f1de1abc2c6d2938730/detection/PP-OCRv6_tiny_det.onnx"
+      }
+    },
+    "dict-cedict": {
+      "inputs": {
+        "crane": "crane_2",
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "pyproject-build-systems": "pyproject-build-systems",
+        "pyproject-nix": "pyproject-nix",
+        "rust-overlay": "rust-overlay_2",
+        "treefmt-nix": [
+          "treefmt-nix"
+        ],
+        "uv2nix": "uv2nix"
+      },
+      "locked": {
+        "lastModified": 1798368591,
+        "narHash": "sha256-eyy1mc+PhBQJU8OLYzNhb4eO1UTbVV8TYSOi5GTizGQ=",
+        "owner": "shanzhu-lab",
+        "repo": "dict-cedict",
+        "rev": "895c513956a5a428325d3d9b21bee2279c6cc387",
+        "type": "github"
+      },
+      "original": {
+        "owner": "shanzhu-lab",
+        "repo": "dict-cedict",
+        "type": "github"
+      }
+    },
+    "dict-handedict": {
+      "inputs": {
+        "crane": "crane_3",
+        "handedict": "handedict",
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "pyproject-build-systems": "pyproject-build-systems_2",
+        "pyproject-nix": "pyproject-nix_2",
+        "rust-overlay": "rust-overlay_3",
+        "treefmt-nix": [
+          "treefmt-nix"
+        ],
+        "uv2nix": "uv2nix_2"
+      },
+      "locked": {
+        "lastModified": 1798368594,
+        "narHash": "sha256-Wa5nx+jxtovyB5wPEQMNQlZLtkLQnKVXwN217iS6wxk=",
+        "owner": "shanzhu-lab",
+        "repo": "dict-handedict",
+        "rev": "2954ae30e3683172ad924108299d4e41ad640a8e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "shanzhu-lab",
+        "repo": "dict-handedict",
+        "type": "github"
+      }
+    },
+    "handedict": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793154632,
+        "narHash": "sha256-UfFGObeYFq1gkMuduUiO/XXmIOEzZCx9Orsm90ES834=",
+        "owner": "gugray",
+        "repo": "HanDeDict",
+        "rev": "8ea2639f3f6f8d180e91a89c5fc472fcfbc915c1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "gugray",
+        "repo": "HanDeDict",
+        "type": "github"
+      }
+    },
+    "makemeahanzi": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1772994740,
+        "narHash": "sha256-0ZNsviBaxDDbyFGOA+DFg4SMfDZJHHreoGSAm/r+FGM=",
+        "owner": "skishore",
+        "repo": "makemeahanzi",
+        "rev": "bddc96d41bef78427ed0e034e9f7e31d71fd1b92",
+        "type": "github"
+      },
+      "original": {
+        "owner": "skishore",
+        "repo": "makemeahanzi",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1797493581,
+        "narHash": "sha256-HMxPvn+E8xe2pPmMSAfY5wTMsLiTMo8adcwFCTZ0T9A=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "1e69be93f90631933f1b6cb823bc985c152d2575",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "pyproject-build-systems": {
+      "inputs": {
+        "nixpkgs": [
+          "dict-cedict",
+          "nixpkgs"
+        ],
+        "pyproject-nix": [
+          "dict-cedict",
+          "pyproject-nix"
+        ],
+        "uv2nix": [
+          "dict-cedict",
+          "uv2nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1794012432,
+        "narHash": "sha256-zBKFTg7tEGApNt+CEKI5+WNNomD5MZqYNBr+r6/Bmdg=",
+        "owner": "pyproject-nix",
+        "repo": "build-system-pkgs",
+        "rev": "bdbc5f8dd2ad6136bb2ccecb14f6ec343965b194",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pyproject-nix",
+        "repo": "build-system-pkgs",
+        "type": "github"
+      }
+    },
+    "pyproject-build-systems_2": {
+      "inputs": {
+        "nixpkgs": [
+          "dict-handedict",
+          "nixpkgs"
+        ],
+        "pyproject-nix": [
+          "dict-handedict",
+          "pyproject-nix"
+        ],
+        "uv2nix": [
+          "dict-handedict",
+          "uv2nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1794012432,
+        "narHash": "sha256-zBKFTg7tEGApNt+CEKI5+WNNomD5MZqYNBr+r6/Bmdg=",
+        "owner": "pyproject-nix",
+        "repo": "build-system-pkgs",
+        "rev": "bdbc5f8dd2ad6136bb2ccecb14f6ec343965b194",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pyproject-nix",
+        "repo": "build-system-pkgs",
+        "type": "github"
+      }
+    },
+    "pyproject-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "dict-cedict",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1793820880,
+        "narHash": "sha256-NUMabnvaL/0Ah9WM9pBMXEp+dQjMSYjezZ/fNjXouLQ=",
+        "owner": "pyproject-nix",
+        "repo": "pyproject.nix",
+        "rev": "d43f0e74444c1f266c640fc49ce6ce6fb69d33c3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pyproject-nix",
+        "repo": "pyproject.nix",
+        "type": "github"
+      }
+    },
+    "pyproject-nix_2": {
+      "inputs": {
+        "nixpkgs": [
+          "dict-handedict",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1793820880,
+        "narHash": "sha256-NUMabnvaL/0Ah9WM9pBMXEp+dQjMSYjezZ/fNjXouLQ=",
+        "owner": "pyproject-nix",
+        "repo": "pyproject.nix",
+        "rev": "d43f0e74444c1f266c640fc49ce6ce6fb69d33c3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pyproject-nix",
+        "repo": "pyproject.nix",
+        "type": "github"
+      }
+    },
+    "recognition-small": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-GgslRPA4SPthQUuL3LXycoH5S8B+W+s7R84bmezxUQ4=",
+        "type": "file",
+        "url": "https://huggingface.co/snowfluke/ppu-paddle-ocr-models/resolve/b703cc4d45acb2fd6efa0f1de1abc2c6d2938730/recognition/PP-OCRv6_small_rec.onnx"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://huggingface.co/snowfluke/ppu-paddle-ocr-models/resolve/b703cc4d45acb2fd6efa0f1de1abc2c6d2938730/recognition/PP-OCRv6_small_rec.onnx"
+      }
+    },
+    "recognition-tiny": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-VhuFOQtldCVGSGlm2z5NXoulI2gT6q5ki8JRrGLZkBo=",
+        "type": "file",
+        "url": "https://huggingface.co/snowfluke/ppu-paddle-ocr-models/resolve/b703cc4d45acb2fd6efa0f1de1abc2c6d2938730/recognition/PP-OCRv6_tiny_rec.onnx"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://huggingface.co/snowfluke/ppu-paddle-ocr-models/resolve/b703cc4d45acb2fd6efa0f1de1abc2c6d2938730/recognition/PP-OCRv6_tiny_rec.onnx"
+      }
+    },
+    "root": {
+      "inputs": {
+        "characters-small": "characters-small",
+        "characters-tiny": "characters-tiny",
+        "chars-makemeahanzi": "chars-makemeahanzi",
+        "detection-small": "detection-small",
+        "detection-tiny": "detection-tiny",
+        "dict-cedict": "dict-cedict",
+        "dict-handedict": "dict-handedict",
+        "nixpkgs": "nixpkgs",
+        "recognition-small": "recognition-small",
+        "recognition-tiny": "recognition-tiny",
+        "treefmt-nix": "treefmt-nix"
+      }
+    },
+    "rust-overlay": {
+      "inputs": {
+        "nixpkgs": [
+          "chars-makemeahanzi",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797752985,
+        "narHash": "sha256-7OztTGEjvu6ZBxzPvShvTuGO+hN85R8HHRMrDNWEkFQ=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "61811966f23788444354669db4eaaa843e5a45fb",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "rust-overlay_2": {
+      "inputs": {
+        "nixpkgs": [
+          "dict-cedict",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797752985,
+        "narHash": "sha256-7OztTGEjvu6ZBxzPvShvTuGO+hN85R8HHRMrDNWEkFQ=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "61811966f23788444354669db4eaaa843e5a45fb",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "rust-overlay_3": {
+      "inputs": {
+        "nixpkgs": [
+          "dict-handedict",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797752985,
+        "narHash": "sha256-7OztTGEjvu6ZBxzPvShvTuGO+hN85R8HHRMrDNWEkFQ=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "61811966f23788444354669db4eaaa843e5a45fb",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "treefmt-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796678579,
+        "narHash": "sha256-2Q/NnIZQfZPvRPTXRUA0+3CCPJ8MvgqtYmSM3Q+wz0s=",
+        "owner": "numtide",
+        "repo": "treefmt-nix",
+        "rev": "a6b1779a5e91ce6f4533c1dba3317c5f2d71510a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "treefmt-nix",
+        "type": "github"
+      }
+    },
+    "uv2nix": {
+      "inputs": {
+        "nixpkgs": [
+          "dict-cedict",
+          "nixpkgs"
+        ],
+        "pyproject-nix": [
+          "dict-cedict",
+          "pyproject-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1793272761,
+        "narHash": "sha256-3CE1CEwprYlHRlRVkXDkhqec0jjF9Cti7tdk8vVDsCM=",
+        "owner": "pyproject-nix",
+        "repo": "uv2nix",
+        "rev": "c361746c7d630d98b972378290547c8d35542a7a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pyproject-nix",
+        "repo": "uv2nix",
+        "type": "github"
+      }
+    },
+    "uv2nix_2": {
+      "inputs": {
+        "nixpkgs": [
+          "dict-handedict",
+          "nixpkgs"
+        ],
+        "pyproject-nix": [
+          "dict-handedict",
+          "pyproject-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1793272761,
+        "narHash": "sha256-3CE1CEwprYlHRlRVkXDkhqec0jjF9Cti7tdk8vVDsCM=",
+        "owner": "pyproject-nix",
+        "repo": "uv2nix",
+        "rev": "c361746c7d630d98b972378290547c8d35542a7a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pyproject-nix",
+        "repo": "uv2nix",
+        "type": "github"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

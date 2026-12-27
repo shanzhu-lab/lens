@@ -1,0 +1,7 @@
+.direnv/
+node_modules/
+dist/
+/trial/
+/static/models/
+/static/data/
+/static/credits/
