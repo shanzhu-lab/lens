@@ -14,13 +14,15 @@
 		focused: number | undefined;
 		/** The line painted over the characters in the focus. */
 		line: Point[] | undefined;
+		/** Whether the picture stays as large as it is. */
+		still?: boolean;
 		onword: (place: number) => void;
 		/** Takes the text under the line with every change of it, and undefined if the line is given up. */
 		onpaint: (text: string | undefined) => void;
 		/** Takes the text under the line, and the line, once it is finished. */
 		onpainted: (text: string, line: Point[]) => void;
 	}
-	let { picture, pieces, marks, focused, line, onword, onpaint, onpainted }: Props = $props();
+	let { picture, pieces, marks, focused, line, still = false, onword, onpaint, onpainted }: Props = $props();
 
 	const REACH = 24;
 
@@ -45,6 +47,10 @@
 		}
 	};
 
+	function look(next: View): void {
+		if (!still) view = next;
+	}
+
 	function draw(canvas: HTMLCanvasElement): void {
 		canvas.width = picture.width;
 		canvas.height = picture.height;
@@ -58,7 +64,7 @@
 	}
 </script>
 
-<Zoomable size={picture} {view} onview={(next) => (view = next)} ontap={tap} {pen}>
+<Zoomable size={picture} {view} onview={look} ontap={tap} {pen}>
 	{#snippet children(placement)}
 		<div
 			class="picture"

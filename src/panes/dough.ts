@@ -23,6 +23,7 @@ const LETTER = { share: 0.86, line: 0.012, weight: 600 };
 const LETTER_COLORS = { cream: [0.6, 0.52, 0.39], green: [0.25, 0.37, 0.07] } as const;
 const PATTY_COLORS = { cream: [0.65, 0.585, 0.42], green: [0.33, 0.47, 0.085] } as const;
 const PATTY = { edge: 4, rounding: 44, reach: 24 };
+const PAINTED_LETTER = 44;
 const KINDS = { slab: 0, letter: 1, patty: 2 };
 
 const vertexSource = `#version 300 es
@@ -133,6 +134,13 @@ void main() {
 	color = vec4(shown * solid, solid + shadow * (1.0 - solid));
 }`;
 
+/** What dough is rolled out on: its size on the page, and how many pixels it has for each of those there. */
+interface Sheet {
+	width: number;
+	height: number;
+	density: number;
+}
+
 interface Table {
 	gl: WebGL2RenderingContext;
 	program: WebGLProgram;
@@ -203,13 +211,11 @@ function kindOf(shape: Shape): number {
 	return 'letter' in shape ? KINDS.letter : KINDS.patty;
 }
 
-/** Draws dough over the whole of a canvas, at its size on the page. */
-export function drawDough(canvas: HTMLCanvasElement, shape: Shape): void {
-	const { clientWidth, clientHeight } = canvas;
-	if (clientWidth === 0 || clientHeight === 0) return;
-	const density = Math.min(devicePixelRatio, 3);
-	const width = Math.round(clientWidth * density);
-	const height = Math.round(clientHeight * density);
+/** Draws dough on the table, from where it is copied before anything else is drawn. Letters are in the font family. */
+function form(shape: Shape, sheet: Sheet, family: string): HTMLCanvasElement {
+	const { density } = sheet;
+	const width = Math.round(sheet.width * density);
+	const height = Math.round(sheet.height * density);
 	const { gl, program } = tableOf();
 	const holes = 'holes' in shape ? shape.holes : [];
 	if (holes.length > HOLES) throw new Error(`Dough takes ${HOLES} holes and not ${holes.length}`);
@@ -218,16 +224,14 @@ export function drawDough(canvas: HTMLCanvasElement, shape: Shape): void {
 	gl.canvas.width = width;
 	gl.canvas.height = height;
 	gl.viewport(0, 0, width, height);
-	gl.uniform2f(uniform('size'), clientWidth, clientHeight);
+	gl.uniform2f(uniform('size'), sheet.width, sheet.height);
 	gl.uniform1f(uniform('density'), density);
 	gl.uniform1i(uniform('kind'), kindOf(shape));
 	gl.uniform1i(uniform('count'), holes.length);
 	if ('patty' in shape) {
 		gl.uniform3fv(uniform('pressedColor'), PATTY_COLORS[shape.patty]);
 	} else if (!('holes' in shape)) {
-		const picture = drawPicture(width, height, (context) =>
-			drawLetter(context, shape.letter, getComputedStyle(canvas).fontFamily)
-		);
+		const picture = drawPicture(width, height, (context) => drawLetter(context, shape.letter, family));
 		gl.uniform3fv(uniform('pressedColor'), LETTER_COLORS[shape.color]);
 		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
 	} else {
@@ -237,10 +241,25 @@ export function drawDough(canvas: HTMLCanvasElement, shape: Shape): void {
 		);
 	}
 	gl.drawArrays(gl.TRIANGLES, 0, 3);
+	return gl.canvas as HTMLCanvasElement;
+}
 
-	canvas.width = width;
-	canvas.height = height;
-	canvas.getContext('2d')!.drawImage(gl.canvas as HTMLCanvasElement, 0, 0);
+/** Draws dough over the whole of a canvas, at its size on the page. */
+export function drawDough(canvas: HTMLCanvasElement, shape: Shape): void {
+	const { clientWidth: width, clientHeight: height } = canvas;
+	if (width === 0 || height === 0) return;
+	const density = Math.min(devicePixelRatio, 3);
+	const drawn = form(shape, { width, height, density }, getComputedStyle(canvas).fontFamily);
+	canvas.width = drawn.width;
+	canvas.height = drawn.height;
+	canvas.getContext('2d')!.drawImage(drawn, 0, 0);
+}
+
+/** Paints a cream letter of dough into a square of a picture, as it looks at the size of the letters on the page. */
+export function paintLetter(context: OffscreenCanvasRenderingContext2D, letter: string, { x, y, width }: Rect): void {
+	const sheet = { width: PAINTED_LETTER, height: PAINTED_LETTER, density: width / PAINTED_LETTER };
+	const family = getComputedStyle(document.documentElement).getPropertyValue('--font-hanzi') || 'sans-serif';
+	context.drawImage(form({ letter, color: 'cream' }, sheet, family), x, y);
 }
 
 /**

@@ -10,11 +10,14 @@
 	import PictureView from './PictureView.svelte';
 	import { squish } from './squish';
 	import TextView from './TextView.svelte';
+	import TutorialView from './TutorialView.svelte';
 	import type { Point } from './view';
 
 	interface Props {
 		/** The picture that is read, or undefined to show the live image or a text. */
 		picture: ImageBitmap | undefined;
+		/** Whether the picture is the one to try in the tutorial. */
+		tutorial: boolean;
 		/** The text read in the picture. */
 		pieces: Piece[];
 		marks: Mark[];
@@ -40,6 +43,7 @@
 	}
 	let {
 		picture,
+		tutorial,
 		pieces,
 		marks,
 		segments,
@@ -64,7 +68,7 @@
 	const live = $derived(!picture && !writing);
 	const filming = $derived(live && !unavailable);
 	const note = $derived(
-		problem ?? message ?? (segments?.length ? undefined : loading) ?? (live ? unavailable : undefined)
+		problem ?? message ?? (segments?.length || marks.length ? undefined : loading) ?? (live ? unavailable : undefined)
 	);
 
 	async function take(shot: () => Promise<ImageBitmap>): Promise<void> {
@@ -102,11 +106,21 @@
 	}
 </script>
 
+{#snippet view(picture: ImageBitmap)}
+	<PictureView {picture} {pieces} {marks} {focused} {line} still={tutorial} {onword} {onpaint} {onpainted} />
+{/snippet}
+
+{#snippet status()}
+	<p class={['note', { under: writing, placed: tutorial }]} role="status">{note}</p>
+{/snippet}
+
 <section aria-label="Camera" {...hole}>
 	{#if filming}
 		<LiveView bind:this={liveView} onproblem={(why) => (unavailable = `No camera: ${why}`)} />
+	{:else if picture && tutorial}
+		<TutorialView words={picture} status={note ? status : undefined}>{@render view(picture)}</TutorialView>
 	{:else if picture}
-		<PictureView {picture} {pieces} {marks} {focused} {line} {onword} {onpaint} {onpainted} />
+		{@render view(picture)}
 	{:else if writing}
 		<div class="writing">
 			<textarea
@@ -120,7 +134,7 @@
 		</div>
 	{/if}
 
-	{#if note}<p class={['note', { under: writing }]} role="status">{note}</p>{/if}
+	{#if note && !tutorial}{@render status()}{/if}
 
 	<div class="controls">
 		<label class="round" {@attach squish}>
@@ -146,6 +160,10 @@
 
 <style>
 	section {
+		--round: 3.1rem;
+		--main: 4.1rem;
+		--apart: 1.4rem;
+		--low: 0.7rem;
 		position: relative;
 		border-radius: 1.6rem;
 		background: var(--night);
@@ -204,16 +222,22 @@
 	.under {
 		top: 5.2rem;
 	}
+	.placed {
+		position: static;
+		max-width: none;
+		white-space: normal;
+		translate: none;
+	}
 	.controls {
 		position: absolute;
 		right: 0;
-		bottom: 0.7rem;
+		bottom: var(--low);
 		left: 0;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		flex-wrap: wrap;
-		gap: 0.5rem 1.4rem;
+		gap: 0.5rem var(--apart);
 		pointer-events: none;
 	}
 	.controls > * {
@@ -226,12 +250,12 @@
 		filter: drop-shadow(0 3px 4px rgb(15 5 35 / 0.45));
 	}
 	.round {
-		width: 3.1rem;
-		height: 3.1rem;
+		width: var(--round);
+		height: var(--round);
 	}
 	.main {
-		width: 4.1rem;
-		height: 4.1rem;
+		width: var(--main);
+		height: var(--main);
 	}
 	input {
 		position: absolute;

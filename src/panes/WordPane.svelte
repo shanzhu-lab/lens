@@ -14,14 +14,16 @@
 		word: Word | undefined;
 		/** The character the Character pane shows. */
 		character: Character | undefined;
+		/** Whether to explain the selection. */
+		tutorial: boolean;
 		/** Takes a character and the place of its word. */
 		oncharacter: (character: Character, place: number) => void;
 	}
-	let { words, current, word, character, oncharacter }: Props = $props();
+	let { words, current, word, character, tutorial, oncharacter }: Props = $props();
 </script>
 
 <section aria-label="Word">
-	<Sign {words} {current} {character} {oncharacter} />
+	<Sign {words} {current} {character} {tutorial} {oncharacter} />
 	<Shutter show={word} painted={shan}>
 		{#snippet children({ text, headwords })}
 			{#each headwords as { simplified, traditional, lookups } (simplified + traditional)}

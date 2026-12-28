@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { isSameCharacter, type Character } from '../character';
 	import type { Word } from '../words';
+	import Arrow from './Arrow.svelte';
 	import { keepDrawn } from './dough';
 	import { squish } from './squish';
 	import { wiggle } from './wiggle';
@@ -11,10 +12,12 @@
 		current: number | undefined;
 		/** The character that is shown, which need not be one of the word. */
 		character: Character | undefined;
+		/** Whether to explain that the letters can be chosen. */
+		tutorial: boolean;
 		/** Takes a character and the place of its word. */
 		oncharacter: (character: Character, place: number) => void;
 	}
-	let { words, current, character, oncharacter }: Props = $props();
+	let { words, current, character, tutorial, oncharacter }: Props = $props();
 
 	const letters = $derived(words.flatMap(lettersOf));
 
@@ -34,7 +37,12 @@
 	}
 </script>
 
-<header lang="zh" {@attach rewind}>
+<header lang="zh" style:--letters={letters.length} {@attach rewind}>
+	{#if tutorial && letters.length > 0}
+		<div class="room" lang="en">
+			<p><span class="hint">Select words&nbsp;and characters</span> <Arrow shape="right" /></p>
+		</div>
+	{/if}
 	{#each letters as { letter, own, place }, index (index)}
 		{const color = $derived(place === current ? 'green' : 'cream')}
 		{const chosen = $derived(place === current && !!own && !!character && isSameCharacter(own, character))}
@@ -67,6 +75,36 @@
 		overflow: auto hidden;
 		scrollbar-width: none;
 	}
+	.room {
+		container-type: inline-size;
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: calc(50% - var(--letters) * 1.3rem + 0.25rem);
+		pointer-events: none;
+	}
+	p {
+		display: flex;
+		align-items: center;
+		justify-content: end;
+		gap: 0.15rem;
+		height: 100%;
+		margin: 0;
+		color: var(--cream);
+		font: 700 var(--tag-size) / 1.15 var(--font);
+		text-align: center;
+	}
+	@container (max-width: 4.85rem) {
+		p {
+			display: none;
+		}
+	}
+	.hint {
+		width: min-content;
+	}
+	p > :global(svg) {
+		width: 1rem;
+		height: 1rem;
+	}
 	button {
 		flex: 0 1 2.5rem;
 		filter: drop-shadow(1px 2px 1.5px rgb(15 5 35 / 0.6));
@@ -75,7 +113,7 @@
 	button:disabled {
 		opacity: 1;
 	}
-	span {
+	button span {
 		display: block;
 		min-width: 1.6rem;
 		height: 0.8rem;

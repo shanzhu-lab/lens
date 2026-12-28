@@ -11,6 +11,7 @@
 	import Frame from './Frame.svelte';
 	import Help from './Help.svelte';
 	import { marksOf, type Mark } from './marks';
+	import { paintSample } from './sample';
 	import { Trail } from './trail';
 	import type { Point } from './view';
 	import WordPane from './WordPane.svelte';
@@ -38,6 +39,7 @@
 	let library = $state.raw<Library>();
 	let trail = $state.raw(new Trail<Focus>());
 	let picture = $state.raw<ImageBitmap>();
+	let sample = $state.raw<ImageBitmap>();
 	let pieces = $state.raw<Piece[]>([]);
 	let marks = $state.raw<Mark[]>([]);
 	let painted = $state<string>();
@@ -49,6 +51,7 @@
 	let helping = $state(false);
 	let reading = new AbortController();
 
+	const tutorial = $derived(picture !== undefined && picture === sample);
 	const progress = $derived(percent < 100 ? `Loading ${percent}%` : 'Starting');
 	const loadingNote = $derived(failure ?? (ready ? undefined : progress));
 	const focus = $derived(trail.current);
@@ -61,6 +64,8 @@
 	const word = $derived(text === undefined ? undefined : library?.words.look(text));
 	const character = $derived(focus?.character);
 	const explanation = $derived(character && library?.chars.explain(character));
+
+	void openTutorial();
 
 	onMount(() => {
 		followLoading((share) => (percent = Math.floor(100 * share)));
@@ -83,6 +88,13 @@
 			return;
 		}
 		await storeForOffline();
+	}
+
+	/** Shows the words to try, so that the camera stays off until it is asked for. */
+	async function openTutorial(): Promise<void> {
+		const { picture, pieces } = paintSample();
+		sample = picture;
+		await showPicture(picture, () => Promise.resolve(pieces));
 	}
 
 	function clear(): AbortSignal {
@@ -108,16 +120,26 @@
 		return { source, words, current: 0, character };
 	}
 
-	async function readPicture(taken: ImageBitmap): Promise<void> {
+	async function recognize(taken: ImageBitmap, signal: AbortSignal): Promise<Piece[]> {
+		await recognizer.ready;
+		if (signal.aborted) return [];
+		message = 'Reading';
+		return recognizer.read(taken);
+	}
+
+	/** Shows a picture and the words in it, once its text is read. */
+	async function showPicture(
+		taken: ImageBitmap,
+		reader: (taken: ImageBitmap, signal: AbortSignal) => Promise<Piece[]>
+	): Promise<void> {
 		const signal = clear();
 		picture = taken;
 		try {
-			const [loaded] = await Promise.all([loading, recognizer.ready]);
-			if (signal.aborted) return;
-			message = 'Reading';
-			const read = await recognizer.read(taken);
+			const read = await reader(taken, signal);
 			if (signal.aborted) return;
 			pieces = read;
+			const loaded = await loading;
+			if (signal.aborted) return;
 			marks = marksOf(read, (text) => loaded.words.split(text));
 			const [first] = marks;
 			if (first) trail = new Trail([focusOf(loaded, [first.text], { place: 0 })]);
@@ -178,6 +200,7 @@
 	<div class="panes" inert={helping}>
 		<CameraPane
 			{picture}
+			{tutorial}
 			{pieces}
 			{marks}
 			{segments}
@@ -185,14 +208,14 @@
 			loading={loadingNote}
 			focused={focus?.source.place}
 			line={focus?.source.line}
-			onpicture={readPicture}
+			onpicture={(taken) => showPicture(taken, recognize)}
 			ontext={readText}
 			onclear={clear}
 			onword={chooseWord}
 			onpaint={(text) => (painted = text)}
 			onpainted={choosePainted}
 		/>
-		<WordPane {words} {current} {word} {character} oncharacter={chooseCharacter} />
+		<WordPane {words} {current} {word} {character} {tutorial} oncharacter={chooseCharacter} />
 		<CharacterPane
 			{character}
 			{explanation}
