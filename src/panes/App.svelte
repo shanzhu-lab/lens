@@ -7,7 +7,7 @@
 	import { Recognizer, type Piece } from '../ocr';
 	import { storeForOffline } from '../offline';
 	import { Words, type Segment } from '../words';
-	import { bandsOf, type Band } from './bands';
+	import { bandsOf, type Band, type Sentence } from './bands';
 	import CameraPane from './CameraPane.svelte';
 	import CharacterPane from './CharacterPane.svelte';
 	import Frame from './Frame.svelte';
@@ -25,14 +25,20 @@
 		grammar: Grammar;
 	}
 
-	/** Where the selected words are: at a place among the words of the text, or under a line painted over the picture. */
-	type Source = { place: number; line?: never } | { place?: never; line: Point[] };
+	/**
+	 * Where the selected words are: at a place among the words of the text, under a line painted over the picture,
+	 * or in an example of the dictionary.
+	 */
+	type Source =
+		| { place: number; line?: never; example?: never }
+		| { place?: never; line: Point[]; example?: never }
+		| { place?: never; line?: never; example: string };
 
 	/** What is looked at: the selected words, the current one of them, and a character, which need not be one of it. */
 	interface Focus {
 		source: Source;
 		words: string[];
-		/** The parts the words play, if they were painted over together. */
+		/** The parts the words play, if they are a sentence. */
 		bands: Band[];
 		current: number;
 		character: Character;
@@ -118,12 +124,12 @@
 		return reading.signal;
 	}
 
-	/** The focus on the first character of the first of some words. */
-	function focusOf(library: Library, words: string[], source: Source, bands: Band[] = []): Focus {
-		const [first] = words;
-		const character = first && library.words.look(first).characters[0];
-		if (!character) throw new Error(`${first} has no Chinese character`);
-		return { source, words, bands, current: 0, character };
+	/** The focus on the first character of one of some words. */
+	function focusOf(library: Library, words: string[], source: Source, bands: Band[] = [], current = 0): Focus {
+		const word = words[current];
+		const character = word && library.words.look(word).characters[0];
+		if (!character) throw new Error(`${word} has no Chinese character`);
+		return { source, words, bands, current, character };
 	}
 
 	async function recognize(taken: ImageBitmap, signal: AbortSignal): Promise<Piece[]> {
@@ -179,7 +185,8 @@
 	/** Looks at something else. Looking at the same again changes nothing, so no shutter moves. */
 	function look(next: Focus): void {
 		const { source, current, character } = focus ?? {};
-		const inPlace = source?.place === next.source.place && source?.line === next.source.line;
+		const { place, line, example } = next.source;
+		const inPlace = source?.place === place && source?.line === line && source?.example === example;
 		if (inPlace && current === next.current && character && isSameCharacter(character, next.character)) return;
 		trail = trail.walk(next);
 	}
@@ -193,16 +200,37 @@
 	function choosePainted(text: string, line: Point[]): void {
 		painted = undefined;
 		if (!library) return;
-		const split = library.words.split(text);
-		const words = textsOf(split);
-		if (words.length > 0) look(focusOf(library, words, { line }, bandsIn(library, split)));
+		const { segments, bands } = read(text);
+		const words = textsOf(segments);
+		if (words.length > 0) look(focusOf(library, words, { line }, bands));
 	}
 
-	/** The parts the words of a split text play. The rules read simplified Chinese, so a word is given to them in that. */
-	function bandsIn({ words, grammar }: Library, split: Segment[]): Band[] {
-		return bandsOf(split, (segments) =>
-			grammar.analyze(segments.map(({ text }) => words.look(text).headwords[0]?.simplified ?? text))
+	function chooseExample(example: string, place: number): void {
+		if (!library) throw new Error('There are no examples before the dictionaries are loaded');
+		const { segments, bands } = read(example);
+		look(focusOf(library, textsOf(segments), { example }, bands, place));
+	}
+
+	/**
+	 * Splits a text into words and finds the parts they play.
+	 * The rules read simplified Chinese, so a word is given to them in that.
+	 */
+	function read(text: string): Sentence {
+		if (!library) throw new Error('No text can be read before the dictionaries are loaded');
+		const { words, grammar } = library;
+		const segments = words.split(text);
+		const bands = bandsOf(segments, (all) =>
+			grammar.analyze(all.map(({ text }) => words.look(text).headwords[0]?.simplified ?? text))
 		);
+		return { segments, bands };
+	}
+
+	function goBack(): void {
+		trail = trail.back();
+	}
+
+	function goForward(): void {
+		trail = trail.forward();
 	}
 
 	function chooseCharacter(chosen: Character, current = focus?.current): void {
@@ -229,14 +257,20 @@
 			onpaint={(text) => (painted = text)}
 			onpainted={choosePainted}
 		/>
-		<WordPane {words} {bands} {current} {word} {character} {tutorial} oncharacter={chooseCharacter} />
-		<CharacterPane
+		<WordPane
+			{words}
+			{bands}
+			{current}
+			{word}
 			{character}
-			{explanation}
+			{tutorial}
+			{read}
 			oncharacter={chooseCharacter}
-			onback={() => (trail = trail.back())}
-			onforward={() => (trail = trail.forward())}
+			onexample={chooseExample}
+			onback={goBack}
+			onforward={goForward}
 		/>
+		<CharacterPane {character} {explanation} oncharacter={chooseCharacter} onback={goBack} onforward={goForward} />
 	</div>
 	<Frame />
 	<Help bind:open={helping} />

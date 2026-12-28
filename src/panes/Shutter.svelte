@@ -1,15 +1,20 @@
 <script lang="ts" generics="Shown">
 	import { tick, untrack, type Snippet } from 'svelte';
 	import { hole } from './Frame.svelte';
+	import { onSwipe } from './swipe';
 
 	interface Props {
 		/** What is on show, or undefined to keep the shutter closed. It closes before anything else is shown. */
 		show: Shown | undefined;
 		/** The address of the picture of the shutter. */
 		painted: string;
+		/** Goes to what was looked at before, on a swipe to the right. */
+		onback: () => void;
+		/** Goes to what was looked at after, once gone back, on a swipe to the left. */
+		onforward: () => void;
 		children: Snippet<[Shown]>;
 	}
-	let { show, painted, children }: Props = $props();
+	let { show, painted, onback, onforward, children }: Props = $props();
 
 	let shown = $state.raw<Shown>();
 	let closed = $state(true);
@@ -34,9 +39,13 @@
 		}
 		closed = next === undefined;
 	}
+
+	function followSwipes(shop: HTMLElement): () => void {
+		return onSwipe(shop, { left: () => onforward(), right: () => onback() });
+	}
 </script>
 
-<div class="shop" {...hole}>
+<div class="shop" {...hole} {@attach followSwipes}>
 	{#if shown !== undefined}
 		{#key shown}<div class="goods">{@render children(shown)}</div>{/key}
 	{/if}

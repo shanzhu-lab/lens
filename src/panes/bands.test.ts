@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Analysis } from '../grammar';
 import type { Segment } from '../words';
-import { bandsOf } from './bands';
+import { bandsOf, stretchesOf, type Band, type Stretch } from './bands';
 
 function segmentsOf(...texts: string[]): Segment[] {
 	let start = 0;
@@ -56,5 +56,49 @@ describe('bandsOf', () => {
 	it('has none for a word alone, whatever stands around it', () => {
 		expect(bandsOf(segmentsOf(' ', '看书', '。'), never)).toEqual([]);
 		expect(bandsOf([], never)).toEqual([]);
+	});
+});
+
+describe('stretchesOf', () => {
+	const written = (stretches: Stretch[]): string =>
+		stretches
+			.map(({ text, place, role, over }) =>
+				role ? `[${written(over)} ${role}]` : place === undefined ? text : `${text}${place}`
+			)
+			.join('');
+	const lay = (texts: string[], bands: Band[]) => written(stretchesOf({ segments: segmentsOf(...texts), bands }));
+
+	it('gives the Chinese words their places and keeps what stands between them', () => {
+		expect(lay(['“', '看书', '”', '，', '好', '。'], [])).toBe('“看书0”，好1。');
+		expect(lay([], [])).toBe('');
+	});
+
+	it('holds the words over each band, with what stands between them', () => {
+		const bands: Band[] = [
+			{ role: 'subject', start: 0, end: 1, row: 0 },
+			{ role: 'object', start: 2, end: 4, row: 0 }
+		];
+		expect(lay(['我', '喝', '茶', '、', '咖啡', '。'], bands)).toBe('[我0 subject]喝1[茶2、咖啡3 object]。');
+	});
+
+	it('holds the bands over a phrase', () => {
+		const bands: Band[] = [
+			{ role: 'subject', start: 0, end: 1, row: 0 },
+			{ role: 'predicate', start: 1, end: 2, row: 0 },
+			{ role: 'predicate', start: 2, end: 3, row: 0 },
+			{ role: 'object', start: 3, end: 4, row: 0 },
+			{ role: 'object', start: 2, end: 4, row: 1 }
+		];
+		expect(lay(['我', '喜欢', '看', '书', '。'], bands)).toBe(
+			'[我0 subject][喜欢1 predicate][[看2 predicate][书3 object] object]。'
+		);
+	});
+
+	it('refuses bands that cross', () => {
+		const bands: Band[] = [
+			{ role: 'object', start: 0, end: 2, row: 0 },
+			{ role: 'object', start: 1, end: 3, row: 1 }
+		];
+		expect(() => lay(['看', '书', '去'], bands)).toThrow('crosses');
 	});
 });

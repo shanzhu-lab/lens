@@ -4,7 +4,6 @@
 	import Glyph from './Glyph.svelte';
 	import PartPill from './PartPill.svelte';
 	import Shutter from './Shutter.svelte';
-	import { onSwipe } from './swipe';
 	import zhu from './art/zhu.webp';
 
 	interface Props {
@@ -20,14 +19,10 @@
 	let { character, explanation, oncharacter, onback, onforward }: Props = $props();
 
 	const looked = $derived(character && { character, explanation });
-
-	function followSwipes(target: HTMLElement): () => void {
-		return onSwipe(target, { left: () => onforward(), right: () => onback() });
-	}
 </script>
 
-<section aria-label="Character" {@attach followSwipes}>
-	<Shutter show={looked} painted={zhu}>
+<section aria-label="Character">
+	<Shutter show={looked} painted={zhu} {onback} {onforward}>
 		{#snippet children({ character, explanation })}
 			{#if explanation}
 				<article>

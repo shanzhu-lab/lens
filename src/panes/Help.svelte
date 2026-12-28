@@ -85,17 +85,18 @@
 					<li>Tap a word, or paint over characters with one finger to select them all.</li>
 					<li>Pinch to zoom, and drag with two fingers to move.</li>
 					<li>Pick a character of the selection, and tap its parts to walk on.</li>
-					<li>Swipe right over the character to go back, and left to go forward.</li>
+					<li>Open the examples of a word, and tap a word in them to look it up.</li>
+					<li>Swipe right over the word or the character to go back, and left to go forward.</li>
 				</ul>
 				<p>
 					A part gives its character the <b class="meaning">meaning</b>, the <b class="sound">sound</b>,
 					<b class="both">both</b> or <b class="neither">neither</b>.
 				</p>
 				<p>
-					Under a sentence you paint over are its parts: the subject (subj), predicate (pred) and object (obj), what
-					modifies a noun (attr) or a verb (adv), and the complement (comp). A pivot is the object of one verb and the
-					subject of the next. The parts are found by rules, which leave out what they do not settle and are sometimes
-					wrong.
+					Under a sentence you paint over, and under the examples of a word, are its parts: the subject (subj),
+					predicate (pred) and object (obj), what modifies a noun (attr) or a verb (adv), and the complement (comp). A
+					pivot is the object of one verb and the subject of the next. The parts are found by rules, which leave out
+					what they do not settle and are sometimes wrong.
 				</p>
 				<p class="privacy">
 					<strong>

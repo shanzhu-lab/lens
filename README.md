@@ -10,8 +10,8 @@
 - **Start**: opens with a few words to try, and arrows that explain the buttons.
 - **Camera**: takes a picture or opens one from the photo library, and marks the words in it. A word is tapped, and any run of characters is painted over with a finger.
 - **Text**: takes typed or pasted text instead of a picture, and splits it into words.
-- **Word**: shows the entries of the chosen word in HanDeDict, in German, and CC-CEDICT, in English.
-- **Sentence**: marks the parts of a sentence that is painted over, such as its subject and object. They are found by rules and are sometimes wrong.
+- **Word**: shows the entries of the chosen word in HanDeDict, in German, and CC-CEDICT, in English. A word in an example leads to its own entries.
+- **Sentence**: marks the parts of a sentence that is painted over, and of the examples of a word, such as the subject and object. They are found by rules and are sometimes wrong.
 - **Character**: shows Guder's explanation of the chosen character in German, and its parts, colored by their role.
 - **Offline**: stores the app, the models and the data on the phone.
 

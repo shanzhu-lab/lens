@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { isSameCharacter, type Character } from '../character';
-	import type { Role } from '../grammar';
 	import type { Word } from '../words';
 	import Arrow from './Arrow.svelte';
 	import type { Band } from './bands';
 	import { keepDrawn } from './dough';
+	import RoleLabel from './RoleLabel.svelte';
 	import { squish } from './squish';
 	import { wiggle } from './wiggle';
 
@@ -23,21 +23,19 @@
 	}
 	let { words, bands, current, character, tutorial, oncharacter }: Props = $props();
 
-	const labels: Record<Role, string> = {
-		subject: 'subj',
-		predicate: 'pred',
-		object: 'obj',
-		attributive: 'attr',
-		adverbial: 'adv',
-		complement: 'comp',
-		pivot: 'pivot'
-	};
 	const letters = $derived(words.flatMap(lettersOf));
 	const rows = $derived(Math.max(0, ...bands.map(({ row }) => row + 1)));
 
-	/** Shows the row from its start whenever other words are selected. */
-	function rewind(row: HTMLElement): void {
-		if (words) row.scrollLeft = 0;
+	/** Scrolls the row no further than it takes to show the word that is explained, and to its start if there is none. */
+	function follow(row: HTMLElement): void {
+		const buttons = row.querySelectorAll('button');
+		const explained = letters.flatMap(({ place }, index) => (place === current ? [buttons[index]!] : []));
+		const [first, last] = [explained.at(0), explained.at(-1)];
+		if (!first || !last) row.scrollLeft = 0;
+		else {
+			const least = last.offsetLeft + last.offsetWidth - row.clientWidth;
+			row.scrollLeft = Math.min(Math.max(row.scrollLeft, least), first.offsetLeft);
+		}
 	}
 
 	/** The columns from the first letter of a word up to the first of another, as grid lines. */
@@ -57,7 +55,7 @@
 	}
 </script>
 
-<header lang="zh" style:--rows={rows} style:--letters={letters.length} {@attach rewind}>
+<header lang="zh" style:--rows={rows} style:--letters={letters.length} {@attach follow}>
 	{#if tutorial && letters.length > 0}
 		<div class="room" lang="en">
 			<p><span class="hint">Select words&nbsp;and characters</span> <Arrow shape="right" /></p>
@@ -81,15 +79,7 @@
 			</button>
 		{/each}
 		{#each bands as band (`${band.row} ${band.start}`)}
-			<abbr
-				class={['lump', band.role]}
-				lang="en"
-				title={band.role}
-				style:grid-row={band.row + 2}
-				style:grid-column={columnsOf(band)}
-			>
-				{labels[band.role]}
-			</abbr>
+			<div style:grid-row={band.row + 2} style:grid-column={columnsOf(band)}><RoleLabel role={band.role} /></div>
 		{/each}
 	</div>
 	{#if tutorial && bands.length > 0}
@@ -186,36 +176,5 @@
 		display: block;
 		width: 100%;
 		height: 2.5rem;
-	}
-	abbr {
-		--subject: #a8412f;
-		--object: #8a4fae;
-		--lump-ink: var(--cream);
-		border-radius: 0.4rem;
-		font: 700 0.62rem/0.85rem var(--font);
-		text-align: center;
-		text-decoration: none;
-	}
-	.subject,
-	.pivot {
-		--lump: var(--subject);
-	}
-	.predicate {
-		--lump: #4c6f1d;
-	}
-	.object {
-		--lump: var(--object);
-	}
-	.attributive {
-		--lump: #7d5c17;
-	}
-	.adverbial {
-		--lump: #2f6a7c;
-	}
-	.complement {
-		--lump: #a83a6c;
-	}
-	.pivot {
-		background-image: linear-gradient(90deg, var(--object) 50%, transparent 50%);
 	}
 </style>

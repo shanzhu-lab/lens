@@ -1,7 +1,8 @@
 <script lang="ts">
 	import type { Character } from '../character';
 	import type { Word } from '../words';
-	import type { Band } from './bands';
+	import type { Band, Sentence } from './bands';
+	import Example from './Example.svelte';
 	import Shutter from './Shutter.svelte';
 	import Sign from './Sign.svelte';
 	import shan from './art/shan.webp';
@@ -19,15 +20,24 @@
 		character: Character | undefined;
 		/** Whether to explain the selection. */
 		tutorial: boolean;
+		/** Splits an example into words and finds the parts they play. */
+		read: (example: string) => Sentence;
 		/** Takes a character and the place of its word. */
 		oncharacter: (character: Character, place: number) => void;
+		/** Takes an example and the place of one of its words. */
+		onexample: (example: string, place: number) => void;
+		/** Goes to what was looked at before. */
+		onback: () => void;
+		/** Goes to what was looked at after, once gone back. */
+		onforward: () => void;
 	}
-	let { words, bands, current, word, character, tutorial, oncharacter }: Props = $props();
+	let { words, bands, current, word, character, tutorial, read, oncharacter, onexample, onback, onforward }: Props =
+		$props();
 </script>
 
 <section aria-label="Word">
 	<Sign {words} {bands} {current} {character} {tutorial} {oncharacter} />
-	<Shutter show={word} painted={shan}>
+	<Shutter show={word} painted={shan} {onback} {onforward}>
 		{#snippet children({ text, headwords })}
 			{#each headwords as { simplified, traditional, lookups } (simplified + traditional)}
 				<article>
@@ -51,7 +61,10 @@
 											<summary class="lump">{examples.length} ex.</summary>
 											<div class="examples">
 												{#each examples as { chinese, translation }, example (example)}
-													<p><span lang="zh">{chinese}</span> {translation}</p>
+													<p>
+														<Example sentence={read(chinese)} onword={(place) => onexample(chinese, place)} />
+														{translation}
+													</p>
 												{/each}
 											</div>
 										</details>
@@ -146,9 +159,6 @@
 	}
 	p + p {
 		margin-top: 0.2rem;
-	}
-	p [lang] {
-		color: var(--ink);
 	}
 	.none {
 		color: var(--muted);

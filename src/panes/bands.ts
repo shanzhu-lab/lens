@@ -19,3 +19,38 @@ export function bandsOf(segments: Segment[], analyze: (segments: Segment[]) => A
 		groups.map(({ role, start, end }: Group) => ({ role, start: wordsBefore(start), end: wordsBefore(end), row }))
 	);
 }
+
+/** A split text and the bands under its Chinese words. */
+export interface Sentence {
+	segments: Segment[];
+	bands: Band[];
+}
+
+/** A part of a sentence: a segment, with its place among the Chinese words if it is one, or a band and all that is over it. */
+export type Stretch =
+	| { text: string; place: number | undefined; role?: never; over?: never }
+	| { text?: never; place?: never; role: Role; over: Stretch[] };
+
+/** The stretches of a sentence in order. Those over a band of a lower row hold those over the bands above it. */
+export function stretchesOf({ segments, bands }: Sentence): Stretch[] {
+	let words = 0;
+	const placed = segments.map(({ text, chinese }) => ({ text, place: chinese ? words++ : undefined }));
+	return stretchesAbove(Math.max(0, ...bands.map(({ row }) => row + 1)), placed, bands);
+}
+
+/** The stretches of segments in a row, over the bands of the rows above one. */
+function stretchesAbove(row: number, placed: { text: string; place: number | undefined }[], bands: Band[]): Stretch[] {
+	if (row === 0) return placed;
+	const stretches: Stretch[] = [];
+	let rest = placed;
+	for (const { role, start, end } of bands.filter((band) => band.row === row - 1)) {
+		const from = rest.findIndex(({ place }) => place === start);
+		if (from < 0) continue;
+		const to = rest.findIndex(({ place }) => place === end - 1) + 1;
+		if (to <= from) throw new Error(`The ${role} from word ${start} to ${end} crosses another band`);
+		stretches.push(...stretchesAbove(row - 1, rest.slice(0, from), bands));
+		stretches.push({ role, over: stretchesAbove(row - 1, rest.slice(from, to), bands) });
+		rest = rest.slice(to);
+	}
+	return [...stretches, ...stretchesAbove(row - 1, rest, bands)];
+}

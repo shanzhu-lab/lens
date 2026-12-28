@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { Chars, type Part } from './chars';
 import type { Characters } from './chars/guder';
 import { Grammar } from './grammar';
-import { bandsOf } from './panes/bands';
+import { bandsOf, stretchesOf, type Stretch } from './panes/bands';
 import { Words } from './words';
 
 const open = (name: string) => readFileSync(new URL(`../static/data/${name}`, import.meta.url));
@@ -37,12 +37,18 @@ describe.skipIf(!existsSync(new URL('../static/data', import.meta.url)))('the da
 		expect(split('緊急出口')).toEqual(['緊急出口']);
 	});
 
-	const partsOf = (text: string) => {
+	const sentenceOf = (text: string) => {
 		const segments = words.split(text);
-		const chinese = segments.filter((segment) => segment.chinese).map((segment) => segment.text);
-		return bandsOf(segments, (all) =>
+		const bands = bandsOf(segments, (all) =>
 			grammar.analyze(all.map(({ text }) => words.look(text).headwords[0]?.simplified ?? text))
-		).map(({ role, start, end, row }) => `${'_'.repeat(row)}${chinese.slice(start, end).join('')} ${role}`);
+		);
+		return { segments, bands };
+	};
+
+	const partsOf = (text: string) => {
+		const { segments, bands } = sentenceOf(text);
+		const chinese = segments.filter((segment) => segment.chinese).map((segment) => segment.text);
+		return bands.map(({ role, start, end, row }) => `${'_'.repeat(row)}${chinese.slice(start, end).join('')} ${role}`);
 	};
 
 	it('mark the parts of a sentence', () => {
@@ -85,6 +91,24 @@ describe.skipIf(!existsSync(new URL('../static/data', import.meta.url)))('the da
 	it('leave signs without parts', () => {
 		expect(partsOf('禁止停车')).toEqual([]);
 		expect(partsOf('請勿觸摸展品')).toEqual([]);
+	});
+
+	it('lay out every example over its bands and lead from each of its words to a character', () => {
+		const textOf = (stretches: Stretch[]): string => stretches.map(({ text, over }) => text ?? textOf(over)).join('');
+		const led = [...read('handedict.u8').matchAll(/^\S+ (\S+) \[.*Bsp\.:/gm)].map(([, headword]) => headword!);
+		const examples = [...new Set(led)].flatMap((headword) =>
+			words
+				.look(headword)
+				.headwords.flatMap(({ lookups }) => lookups)
+				.flatMap(({ senses }) => senses)
+				.flatMap(({ examples }) => examples)
+		);
+		expect(examples.length).toBeGreaterThan(3000);
+		for (const { chinese } of examples) {
+			const sentence = sentenceOf(chinese);
+			expect(textOf(stretchesOf(sentence))).toBe(chinese);
+			for (const word of split(chinese)) expect(words.look(word).characters.length).toBeGreaterThan(0);
+		}
 	});
 
 	it('give both forms of the characters of a word', () => {
