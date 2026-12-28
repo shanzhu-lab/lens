@@ -1,18 +1,24 @@
+<!--
+	@component
+	The letters of the selected words, with the parts of the sentence under them.
+	It is as high as the rows of parts need, and has room for at least `--least-rows` of them.
+-->
 <script lang="ts">
 	import { isSameCharacter, type Character } from '../character';
 	import type { Word } from '../words';
 	import Arrow from './Arrow.svelte';
-	import type { Band } from './bands';
+	import { rowsOf, type Band } from './bands';
 	import { keepDrawn } from './dough';
 	import RoleLabel from './RoleLabel.svelte';
 	import { squish } from './squish';
 	import { wiggle } from './wiggle';
 
 	interface Props {
+		/** The words that are selected. */
 		words: Word[];
 		/** The parts the words play in their sentence, drawn under them. */
 		bands: Band[];
-		/** The place of the word that is explained, or undefined if none of them is yet. */
+		/** The place of the word that is explained, or undefined while they are still being selected. */
 		current: number | undefined;
 		/** The character that is shown, which need not be one of the word. */
 		character: Character | undefined;
@@ -26,7 +32,6 @@
 	let { words, bands, current, character, tutorial, hint, oncharacter }: Props = $props();
 
 	const letters = $derived(words.flatMap(lettersOf));
-	const rows = $derived(Math.max(0, ...bands.map(({ row }) => row + 1)));
 
 	/** Scrolls the row no further than it takes to show the word that is explained, and to its start if there is none. */
 	function follow(row: HTMLElement): void {
@@ -57,7 +62,13 @@
 	}
 </script>
 
-<header lang="zh" style:--rows={rows} style:--letters={letters.length} {@attach follow}>
+<section
+	aria-label="Selection"
+	lang="zh"
+	style:--rows={rowsOf(bands)}
+	style:--letters={letters.length}
+	{@attach follow}
+>
 	{#if hint && letters.length === 0}<p class="alone" lang="en">{hint}</p>{/if}
 	{#if tutorial && letters.length > 0}
 		<div class="room" lang="en">
@@ -90,16 +101,18 @@
 			<p><Arrow shape="downLeft" /> <span class="hint">Sentence parts</span></p>
 		</div>
 	{/if}
-</header>
+</section>
 
 <style>
-	header {
+	section {
+		--parts: calc(var(--rows) * 0.95rem);
+		--room: max(var(--parts), var(--least-rows, 0) * 0.95rem);
 		position: relative;
 		z-index: 2;
 		display: flex;
 		flex: none;
 		justify-content: safe center;
-		height: calc(3.7rem + var(--rows) * 0.95rem);
+		height: calc(3.7rem + var(--room));
 		margin: -0.7rem 0 0.1rem;
 		padding: 0.2rem 0.3rem;
 		overflow: auto hidden;
@@ -117,7 +130,7 @@
 		align-items: center;
 		justify-content: end;
 		gap: 0.15rem;
-		height: calc(100% - var(--rows) * 0.95rem);
+		height: calc(100% - var(--room));
 		margin: 0;
 		color: var(--cream);
 		font: 700 var(--tag-size) / 1.15 var(--font);
@@ -139,7 +152,7 @@
 		height: 1rem;
 	}
 	.parts {
-		inset: 0 0 0 auto;
+		inset: 0 0 calc(var(--room) - var(--parts)) auto;
 	}
 	.parts p {
 		align-items: end;

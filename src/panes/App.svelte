@@ -2,7 +2,7 @@
 	import { isSameCharacter, type Character } from '../character';
 	import type { Piece } from '../ocr';
 	import type { Segment } from '../words';
-	import { bandsOf, type Band, type Sentence } from './bands';
+	import { bandsOf, rowsOf, type Band, type Sentence } from './bands';
 	import CameraPane from './CameraPane.svelte';
 	import CharacterPane from './CharacterPane.svelte';
 	import Frame from './Frame.svelte';
@@ -10,6 +10,7 @@
 	import type { Kit, Library } from './kit.svelte';
 	import { linesOf, marksOf, type Mark } from './marks';
 	import { paintSample } from './sample';
+	import Sign from './Sign.svelte';
 	import { Trail } from './trail';
 	import type { Point } from './view';
 	import WordPane from './WordPane.svelte';
@@ -268,20 +269,18 @@
 			onpaint={(text) => (painted = text)}
 			onpainted={choosePainted}
 		/>
-		<WordPane
-			{words}
-			{bands}
-			{current}
-			{word}
-			{character}
-			{tutorial}
-			hint={cameraPane?.isFilming() ? 'Pinch to zoom' : undefined}
-			{read}
-			oncharacter={chooseCharacter}
-			onexample={chooseExample}
-			onback={goBack}
-			onforward={goForward}
-		/>
+		<div class="word" style:--focus-rows={rowsOf(focus?.bands ?? [])}>
+			<Sign
+				{words}
+				{bands}
+				{current}
+				{character}
+				{tutorial}
+				hint={cameraPane?.isFilming() ? 'Pinch to zoom' : undefined}
+				oncharacter={chooseCharacter}
+			/>
+			<WordPane {word} {read} onexample={chooseExample} onback={goBack} onforward={goForward} />
+		</div>
 		<CharacterPane {character} {explanation} oncharacter={chooseCharacter} onback={goBack} onforward={goForward} />
 	</div>
 	<Frame />
@@ -296,9 +295,7 @@
 			max(var(--side), env(safe-area-inset-bottom) - 1.25rem) max(var(--side), env(safe-area-inset-left));
 		position: relative;
 		display: grid;
-		grid-auto-flow: row;
-		grid-auto-rows: minmax(0, 1fr);
-		grid-auto-columns: minmax(0, 1fr);
+		grid-template: repeat(3, minmax(0, 1fr)) / minmax(0, 1fr);
 		gap: var(--gutter);
 		height: 100dvh;
 		padding: var(--rim);
@@ -307,6 +304,11 @@
 	.panes {
 		display: contents;
 	}
+	.word {
+		display: flex;
+		flex-direction: column;
+	}
+	.word,
 	.panes > :global(section) {
 		min-width: 0;
 		min-height: 0;
@@ -314,9 +316,32 @@
 	.panes > :global(section:first-child) {
 		grid-area: 1 / 1;
 	}
+	.word > :global(section:last-child) {
+		flex: 1;
+		min-height: 0;
+	}
 	@media (orientation: landscape) {
 		main {
-			grid-auto-flow: column;
+			grid-template: minmax(0, 1fr) / repeat(3, minmax(0, 1fr));
+		}
+	}
+	@media (orientation: landscape) and (min-height: 30rem) {
+		main {
+			grid-template-rows: minmax(0, 1fr) auto;
+		}
+		.word {
+			--least-rows: var(--focus-rows);
+			display: contents;
+		}
+		.word > :global(section:first-child) {
+			grid-area: 2 / 1;
+			margin-bottom: -0.2rem;
+		}
+		.word > :global(section:last-child) {
+			grid-area: 1 / 2 / span 2;
+		}
+		.panes > :global(section:last-child) {
+			grid-area: 1 / 3 / span 2;
 		}
 	}
 </style>

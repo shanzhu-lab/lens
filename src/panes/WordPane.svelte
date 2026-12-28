@@ -1,31 +1,15 @@
 <script lang="ts">
-	import type { Character } from '../character';
 	import type { Word } from '../words';
-	import type { Band, Sentence } from './bands';
+	import type { Sentence } from './bands';
 	import Example from './Example.svelte';
 	import Shutter from './Shutter.svelte';
-	import Sign from './Sign.svelte';
 	import shan from './art/shan.webp';
 
 	interface Props {
-		/** The words that are selected. */
-		words: Word[];
-		/** The parts the words play in their sentence. */
-		bands: Band[];
-		/** The place of the word that is explained among them, or undefined while they are still being selected. */
-		current: number | undefined;
 		/** The word that is explained. */
 		word: Word | undefined;
-		/** The character the Character pane shows. */
-		character: Character | undefined;
-		/** Whether to explain the selection. */
-		tutorial: boolean;
-		/** What to tell the user in place of the selection, while there is none. */
-		hint: string | undefined;
 		/** Splits an example into words and finds the parts they play. */
 		read: (example: string) => Sentence;
-		/** Takes a character and the place of its word. */
-		oncharacter: (character: Character, place: number) => void;
 		/** Takes an example and the place of one of its words. */
 		onexample: (example: string, place: number) => void;
 		/** Goes to what was looked at before. */
@@ -33,24 +17,10 @@
 		/** Goes to what was looked at after, once gone back. */
 		onforward: () => void;
 	}
-	let {
-		words,
-		bands,
-		current,
-		word,
-		character,
-		tutorial,
-		hint,
-		read,
-		oncharacter,
-		onexample,
-		onback,
-		onforward
-	}: Props = $props();
+	let { word, read, onexample, onback, onforward }: Props = $props();
 </script>
 
 <section aria-label="Word">
-	<Sign {words} {bands} {current} {character} {tutorial} {hint} {oncharacter} />
 	<Shutter show={word} painted={shan} {onback} {onforward}>
 		{#snippet children({ text, headwords })}
 			{#each headwords as { simplified, traditional, lookups } (simplified + traditional)}

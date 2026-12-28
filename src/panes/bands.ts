@@ -21,6 +21,11 @@ export function bandsOf(segments: Segment[], analyze: (segments: Segment[]) => A
 	);
 }
 
+/** How many rows some bands take. */
+export function rowsOf(bands: Band[]): number {
+	return Math.max(0, ...bands.map(({ row }) => row + 1));
+}
+
 /** A split text and the bands under its Chinese words. */
 export interface Sentence {
 	segments: Segment[];
@@ -52,7 +57,7 @@ export type Stretch =
 export function stretchesOf({ segments, bands }: Sentence): Stretch[] {
 	let words = 0;
 	const placed = segments.map(({ text, chinese }) => ({ text, place: chinese ? words++ : undefined }));
-	return stretchesAbove(Math.max(0, ...bands.map(({ row }) => row + 1)), placed, bands);
+	return stretchesAbove(rowsOf(bands), placed, bands);
 }
 
 /** The stretches of segments in a row, over the bands of the rows above one. */
