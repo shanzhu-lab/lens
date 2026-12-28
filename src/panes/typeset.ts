@@ -41,6 +41,22 @@ export function rangeOf(element: HTMLElement, { start, end }: Run): Range {
 	return range;
 }
 
+/** Areas of text in reading order, joined where they follow each other in a line. */
+export function inLines(areas: Area[]): Area[] {
+	const lines: Area[] = [];
+	for (const { x, y, width, height } of areas) {
+		const line = lines.at(-1);
+		if (line && y < line.y + line.height / 2) line.width = Math.max(line.width, x + width - line.x);
+		else if (width > 0) lines.push({ x, y, width, height });
+	}
+	return lines;
+}
+
+/** The areas of a run of the text in an element, one for each line, in the pixels of the window. */
+export function areasOf(element: HTMLElement, run: Run): Area[] {
+	return inLines([...rangeOf(element, run).getClientRects()]);
+}
+
 /** The run of the text in an element that is selected, or undefined if nothing of it is. */
 export function runOf(element: HTMLElement, selection: Selection): Run | undefined {
 	if (selection.isCollapsed || selection.rangeCount === 0) return undefined;

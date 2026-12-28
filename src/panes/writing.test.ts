@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Segment } from '../words';
-import { placeOfChange, sentenceAt, textIn, wordAt } from './writing';
+import { placeOfChange, sentenceAt, sentencesOf, textIn, wordAt } from './writing';
 
 function segmentsOf(...texts: string[]): Segment[] {
 	let start = 0;
@@ -21,6 +21,13 @@ describe('placeOfChange', () => {
 	it('is where something is deleted', () => {
 		expect(placeOfChange('银行后面', '银行')).toBe(2);
 		expect(placeOfChange('银行', '')).toBe(0);
+	});
+});
+
+describe('sentencesOf', () => {
+	it('are those with Chinese characters', () => {
+		const text = '山竹很好吃。OK! \n宫保鸡丁 38';
+		expect(sentencesOf(text).map(({ start, end }) => text.slice(start, end))).toEqual(['山竹很好吃。', '宫保鸡丁 38']);
 	});
 });
 

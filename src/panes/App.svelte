@@ -259,6 +259,7 @@
 			focused={focus?.source.place}
 			line={focus?.source.line}
 			run={focus?.source.run}
+			read={library && read}
 			onpicture={(taken) => showPicture(taken, recognize)}
 			onwrite={openText}
 			ontext={changeText}

@@ -95,10 +95,10 @@
 					<b class="both">both</b> or <b class="neither">neither</b>.
 				</p>
 				<p>
-					Under a sentence you write or drag over, and under the examples of a word, are its parts: the subject (subj),
-					predicate (pred) and object (obj), what modifies a noun (attr) or a verb (adv), and the complement (comp). A
-					pivot is the object of one verb and the subject of the next. The parts are found by rules, which leave out
-					what they do not settle and are sometimes wrong.
+					Under the sentences of a text, under one you drag over in a picture, and under the examples of a word, are
+					their parts: the subject (subj), predicate (pred) and object (obj), what modifies a noun (attr) or a verb
+					(adv), and the complement (comp). A pivot is the object of one verb and the subject of the next. The parts are
+					found by rules, which leave out what they do not settle and are sometimes wrong.
 				</p>
 				<p class="privacy">
 					<strong>

@@ -1,5 +1,6 @@
 import type { Analysis, Group, Role } from '../grammar';
 import type { Segment } from '../words';
+import type { Run } from './writing';
 
 /** A role under Chinese words in a row, from the place of the first up to the one before `end`. */
 export interface Band {
@@ -24,6 +25,22 @@ export function bandsOf(segments: Segment[], analyze: (segments: Segment[]) => A
 export interface Sentence {
 	segments: Segment[];
 	bands: Band[];
+}
+
+/** A role over some characters of a text. */
+export interface Part extends Run {
+	role: Role;
+}
+
+/** The roles of the words in a sentence, over its characters. Those of whole phrases are left out. */
+export function partsOf({ segments, bands }: Sentence): Part[] {
+	const words = segments.filter(({ chinese }) => chinese);
+	return bands
+		.filter(({ row }) => row === 0)
+		.map(({ role, start, end }) => {
+			const last = words[end - 1]!;
+			return { role, start: words[start]!.start, end: last.start + last.text.length };
+		});
 }
 
 /** A part of a sentence: a segment, with its place among the Chinese words if it is one, or a band and all that is over it. */

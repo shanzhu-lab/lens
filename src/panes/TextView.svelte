@@ -4,18 +4,23 @@
 	While the keyboard is closed, one finger selects the characters it is dragged over, two fingers scroll,
 	and a tap opens the keyboard. While it is open, the text behaves like any other text field,
 	and what is selected in it by the mouse, the keys or the handles of the phone counts too.
+	The parts of every sentence are drawn under its characters, on a layer of their own.
 -->
 <script lang="ts">
 	import { flushSync, onDestroy } from 'svelte';
+	import { partsOf, type Part, type Sentence } from './bands';
 	import { onFingers, type Pen } from './fingers';
-	import { letterAt, lettersOf, rangeOf, runOf } from './typeset';
+	import RoleLabel from './RoleLabel.svelte';
+	import { areasOf, letterAt, lettersOf, rangeOf, runOf } from './typeset';
 	import type { Area, Point } from './view';
-	import { textIn, type Run } from './writing';
+	import { placeOfChange, sentencesOf, textIn, type Run } from './writing';
 
 	interface Props {
 		text: string;
 		/** The characters in the focus. */
 		run: Run | undefined;
+		/** Splits a sentence into words and finds the parts they play, or undefined until the dictionaries are loaded. */
+		read: ((sentence: string) => Sentence) | undefined;
 		/** Takes the text with every change of it, but not while a character is still being spelled. */
 		ontext: (text: string) => void;
 		/** Takes the text of a selection with every change of it, and undefined if it is given up. */
@@ -23,7 +28,15 @@
 		/** Takes the text of a selection, and its place, once it is finished. */
 		onpainted: (text: string, run: Run) => void;
 	}
-	let { text, run, ontext, onpaint, onpainted }: Props = $props();
+	let { text, run, read, ontext, onpaint, onpainted }: Props = $props();
+
+	/** A piece of a part in one line, by the place in the pane right under its characters. */
+	interface Piece extends Point {
+		role: Part['role'];
+		width: number;
+		/** Whether it is the widest piece of its part, which has the name of the role. */
+		widest: boolean;
+	}
 
 	const HIGHLIGHT = 'selected-text';
 	const LONGEST = 100;
@@ -35,10 +48,18 @@
 	let composing = false;
 	let pressed = false;
 	let resting: ReturnType<typeof setTimeout> | undefined;
-	let blank = $derived(text === '');
+	/** The text as it is on the page, with what is still being spelled. */
+	let shown = $derived(text);
 	let unfinished = $state.raw<Run>();
+	let pieces = $state.raw<Piece[]>([]);
 
 	const letters = $derived(lettersOf(text));
+	const spelledAt = $derived(shown === text ? undefined : placeOfChange(text, shown));
+	const parts = $derived(
+		sentencesOf(shown)
+			.filter(({ start, end }) => spelledAt === undefined || spelledAt < start || spelledAt >= end)
+			.flatMap(partsIn)
+	);
 
 	const pen: Pen = {
 		draw(line) {
@@ -134,6 +155,34 @@
 		});
 	}
 
+	function partsIn({ start, end }: Run): Part[] {
+		if (!read) return [];
+		const parts = partsOf(read(shown.slice(start, end)));
+		return parts.map((part) => ({ role: part.role, start: start + part.start, end: start + part.end }));
+	}
+
+	function piecesOf(part: Part): Piece[] {
+		const { left, top } = pane.getBoundingClientRect();
+		const areas = areasOf(field, part);
+		const greatest = Math.max(...areas.map(({ width }) => width));
+		const widest = areas.findIndex(({ width }) => width === greatest);
+		return areas.map(({ x, y, width, height }, index) => ({
+			role: part.role,
+			x: x - left,
+			y: y - top + pane.scrollTop + height,
+			width,
+			widest: index === widest
+		}));
+	}
+
+	/** Keeps the parts under their characters whenever the text changes or has another width. */
+	function keepPlaced(field: HTMLElement): () => void {
+		const all = parts;
+		const observer = new ResizeObserver(() => (pieces = all.flatMap(piecesOf)));
+		observer.observe(field);
+		return () => observer.disconnect();
+	}
+
 	/** Shows the text and what is selected of it. What is being written stays as it is. */
 	function show(field: HTMLElement): (() => void) | undefined {
 		if (field.textContent !== text) field.textContent = text;
@@ -144,8 +193,8 @@
 	}
 
 	function take(): void {
-		blank = field.textContent === '';
-		if (!composing && field.textContent !== text) ontext(field.textContent);
+		shown = field.textContent;
+		if (!composing && shown !== text) ontext(shown);
 	}
 
 	function compose(started: boolean): void {
@@ -179,9 +228,10 @@
 <div class={['pane', { writing }]} bind:this={pane} {@attach !writing && follow}>
 	<div class="corner"></div>
 	<div
-		class={['text', { blank }]}
+		class={['text', { blank: shown === '' }]}
 		bind:this={field}
 		{@attach show}
+		{@attach keepPlaced}
 		contenteditable={writing ? 'plaintext-only' : false}
 		role="textbox"
 		tabindex="-1"
@@ -196,6 +246,11 @@
 		onpointerdown={letGo}
 		onblur={leave}
 	></div>
+	<div class="parts" aria-hidden="true">
+		{#each pieces as { role, x, y, width, widest }, index (index)}
+			<div style:left="{x}px" style:top="{y}px" style:width="{width}px"><RoleLabel {role} bare={!widest} /></div>
+		{/each}
+	</div>
 </div>
 
 <style>
@@ -223,7 +278,7 @@
 		min-height: 100%;
 		padding: 0.85rem 1rem 4.4rem;
 		font-size: 1.6rem;
-		line-height: 1.7;
+		line-height: 1.85;
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
 		caret-color: var(--accent);
@@ -233,6 +288,19 @@
 	.text::highlight(selected-text) {
 		background-color: var(--pick);
 		color: var(--pick-ink);
+	}
+	.parts {
+		position: absolute;
+		top: -0.2rem;
+		left: 0;
+		pointer-events: none;
+		user-select: none;
+		-webkit-user-select: none;
+	}
+	.parts > div {
+		container-type: inline-size;
+		position: absolute;
+		padding-inline: 1px;
 	}
 	.blank::before {
 		position: absolute;

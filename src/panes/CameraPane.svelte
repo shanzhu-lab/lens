@@ -2,6 +2,7 @@
 	import { flushSync } from 'svelte';
 	import { openPicture } from '../camera';
 	import type { Piece } from '../ocr';
+	import type { Sentence } from './bands';
 	import { hole } from './Frame.svelte';
 	import Key from './Key.svelte';
 	import LiveView from './LiveView.svelte';
@@ -32,6 +33,8 @@
 		line: Point[] | undefined;
 		/** The characters of the text in the focus. */
 		run: Run | undefined;
+		/** Splits a sentence into words and finds the parts they play, or undefined until the dictionaries are loaded. */
+		read: ((sentence: string) => Sentence) | undefined;
 		onpicture: (picture: ImageBitmap) => void;
 		/** Asks for the text to write in. */
 		onwrite: () => void;
@@ -56,6 +59,7 @@
 		focused,
 		line,
 		run,
+		read,
 		onpicture,
 		onwrite,
 		ontext,
@@ -141,6 +145,7 @@
 			bind:this={textView}
 			{text}
 			{run}
+			{read}
 			ontext={change}
 			{onpaint}
 			onpainted={(text, run) => onpainted(text, { run })}

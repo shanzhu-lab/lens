@@ -15,14 +15,16 @@ export function placeOfChange(before: string, after: string): number {
 	return same;
 }
 
-/**
- * The sentence at a place of a text, which ends with its line at the latest.
- * Only sentences with Chinese characters count. A place outside them belongs to the one before it, or to the first one.
- */
-export function sentenceAt(text: string, place: number): Run | undefined {
-	const sentences = [...text.matchAll(SENTENCE)]
+/** The sentences of a text with Chinese characters in them. Each ends with its line at the latest. */
+export function sentencesOf(text: string): Run[] {
+	return [...text.matchAll(SENTENCE)]
 		.filter(([sentence]) => CHINESE.test(sentence))
 		.map(({ 0: sentence, index }) => ({ start: index, end: index + sentence.length }));
+}
+
+/** The sentence at a place of a text. A place outside them belongs to the one before it, or to the first one. */
+export function sentenceAt(text: string, place: number): Run | undefined {
+	const sentences = sentencesOf(text);
 	return sentences.findLast(({ start }) => start <= place) ?? sentences[0];
 }
 

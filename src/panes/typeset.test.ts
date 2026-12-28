@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { letterAt, lettersOf } from './typeset';
+import { inLines, letterAt, lettersOf } from './typeset';
 import type { Point } from './view';
 import type { Run } from './writing';
 
@@ -41,5 +41,20 @@ describe('letterAt', () => {
 
 	it('is none in a text without letters', () => {
 		expect(letterAt([], { x: 0, y: 0 }, areaOf)).toBeUndefined();
+	});
+});
+
+describe('inLines', () => {
+	it('joins the areas in a line and leaves out empty ones', () => {
+		const areas = [
+			{ x: 50, y: 0, width: 20, height: 20 },
+			{ x: 70, y: 2, width: 10, height: 18 },
+			{ x: 0, y: 30, width: 0, height: 20 },
+			{ x: 0, y: 30, width: 40, height: 20 }
+		];
+		expect(inLines(areas)).toEqual([
+			{ x: 50, y: 0, width: 30, height: 20 },
+			{ x: 0, y: 30, width: 40, height: 20 }
+		]);
 	});
 });

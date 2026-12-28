@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Analysis } from '../grammar';
 import type { Segment } from '../words';
-import { bandsOf, stretchesOf, type Band, type Stretch } from './bands';
+import { bandsOf, partsOf, stretchesOf, type Band, type Stretch } from './bands';
 
 function segmentsOf(...texts: string[]): Segment[] {
 	let start = 0;
@@ -15,6 +15,20 @@ function segmentsOf(...texts: string[]): Segment[] {
 const never = (): Analysis => {
 	throw new Error('Nothing is to be analyzed');
 };
+
+describe('partsOf', () => {
+	it('gives the roles over the characters, without those of phrases', () => {
+		const bands: Band[] = [
+			{ role: 'subject', start: 0, end: 1, row: 0 },
+			{ role: 'predicate', start: 1, end: 3, row: 0 },
+			{ role: 'object', start: 1, end: 3, row: 1 }
+		];
+		expect(partsOf({ segments: segmentsOf('ABC ', '山竹', '，', '很', '好吃', '。'), bands })).toEqual([
+			{ role: 'subject', start: 4, end: 6 },
+			{ role: 'predicate', start: 7, end: 10 }
+		]);
+	});
+});
 
 describe('bandsOf', () => {
 	it('counts the Chinese words and not what stands between them', () => {

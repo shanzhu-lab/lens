@@ -3,8 +3,10 @@
 
 	interface Props {
 		role: Role;
+		/** Whether to show only the color, where the name stands on another piece of the same part. */
+		bare?: boolean;
 	}
-	let { role }: Props = $props();
+	let { role, bare = false }: Props = $props();
 
 	const labels: Record<Role, string> = {
 		subject: 'subj',
@@ -17,7 +19,7 @@
 	};
 </script>
 
-<abbr class={['lump', role]} lang="en" title={role}>{labels[role]}</abbr>
+<abbr class={['lump', role]} lang="en" title={role}>{bare ? '' : labels[role]}</abbr>
 
 <style>
 	abbr {
@@ -25,11 +27,19 @@
 		--object: #8a4fae;
 		--lump-ink: var(--cream);
 		display: block;
+		min-height: 0.85rem;
 		padding-inline: 0.2rem;
 		border-radius: 0.4rem;
 		font: 700 0.62rem/0.85rem var(--font);
 		text-align: center;
 		text-decoration: none;
+	}
+	@container (max-width: 1.6rem) {
+		abbr {
+			padding-inline: 0;
+			font-size: 0.5rem;
+			letter-spacing: -0.02em;
+		}
 	}
 	.subject,
 	.pivot {

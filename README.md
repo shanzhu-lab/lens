@@ -11,7 +11,7 @@
 - **Camera**: takes a picture or opens one from the photo library, and marks the words in it. A word is tapped, and any run of characters is painted over with a finger.
 - **Text**: takes typed or pasted text instead of a picture, or the text of a picture to correct it. The sentence that is written is selected, and so is any run of characters a finger is dragged over.
 - **Word**: shows the entries of the chosen word in HanDeDict, in German, and CC-CEDICT, in English. A word in an example leads to its own entries.
-- **Sentence**: marks the parts of a sentence that is written or painted over, and of the examples of a word, such as the subject and object. They are found by rules and are sometimes wrong.
+- **Sentence**: marks the parts of every sentence in a text, of one that is painted over in a picture, and of the examples of a word, such as the subject and object. They are found by rules and are sometimes wrong.
 - **Character**: shows Guder's explanation of the chosen character in German, and its parts, colored by their role.
 - **Offline**: stores the app, the models and the data on the phone.
 
