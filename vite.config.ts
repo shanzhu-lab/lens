@@ -33,6 +33,7 @@ export default defineConfig(({ command, mode }) => {
 	return {
 		base: '/lens/',
 		publicDir: 'static',
+		define: { __LENS_BUILT__: JSON.stringify(command === 'build' ? new Date() : null) },
 		plugins: [
 			assets(),
 			svelte(),

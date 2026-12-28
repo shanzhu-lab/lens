@@ -1,5 +1,7 @@
 import { load } from '../load';
 
+declare const __LENS_BUILT__: string | null;
+
 /** Whose work a dataset, a model or a library is, where it comes from, and under which license, by its SPDX identifier. */
 export interface Credit {
 	title: string;
@@ -30,6 +32,9 @@ export const sourceCode = `${organization}/lens`;
 
 /** Who is responsible for Lens, as German law asks a site to say. */
 export const impressum = 'https://shanzhu.de/impressum.html';
+
+/** When this version of Lens was built, which its deployment follows at once, or null on the development server. */
+export const deployed = __LENS_BUILT__ === null ? null : new Date(__LENS_BUILT__);
 
 /** The datasets, Guder's first. */
 export const data: Credit[] = [

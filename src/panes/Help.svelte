@@ -1,6 +1,7 @@
 <script lang="ts">
 	import {
 		data,
+		deployed,
 		impressum,
 		libraries,
 		loadLicense,
@@ -145,7 +146,17 @@
 					<summary><span>Why does the page look like modeling clay?</span></summary>
 					<p>Why not?</p>
 				</details>
-				<p>{@render link(impressum, 'Impressum')}</p>
+				<footer>
+					{#if deployed}
+						<p>
+							Last deployed
+							<time datetime={deployed.toISOString()}>
+								{deployed.toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' })}
+							</time>
+						</p>
+					{/if}
+					<p>{@render link(impressum, 'Impressum')}</p>
+				</footer>
 			</div>
 		</article>
 		<Frame />
@@ -263,6 +274,10 @@
 		font-size: 0.75rem;
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
+	}
+	footer {
+		margin-top: 1.5rem;
+		text-align: center;
 	}
 	.meaning {
 		color: var(--meaning);
