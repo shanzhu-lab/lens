@@ -11,6 +11,7 @@
 	import Frame from './Frame.svelte';
 	import Help from './Help.svelte';
 	import { marksOf, type Mark } from './marks';
+	import { Trail } from './trail';
 	import WordPane from './WordPane.svelte';
 	import { placeOfChange } from './writing';
 
@@ -30,7 +31,7 @@
 	const loading = loadLibrary();
 
 	let library = $state.raw<Library>();
-	let focus = $state.raw<Focus>();
+	let trail = $state.raw(new Trail<Focus>());
 	let picture = $state.raw<ImageBitmap>();
 	let marks = $state.raw<Mark[]>([]);
 	let segments = $state.raw<Segment[]>();
@@ -43,6 +44,7 @@
 
 	const progress = $derived(percent < 100 ? `Loading ${percent}%` : 'Starting');
 	const loadingNote = $derived(failure ?? (ready ? undefined : progress));
+	const focus = $derived(trail.current);
 	const text = $derived(focus?.word);
 	const word = $derived(text === undefined ? undefined : library?.words.look(text));
 	const character = $derived(focus?.character);
@@ -80,7 +82,7 @@
 		segments = undefined;
 		marks = [];
 		message = undefined;
-		focus = undefined;
+		trail = new Trail();
 		return reading.signal;
 	}
 
@@ -101,7 +103,7 @@
 			if (signal.aborted) return;
 			marks = marksOf(pieces, (text) => loaded.words.split(text));
 			const [first] = marks;
-			if (first) focus = focusOf(loaded, first.text, 0);
+			if (first) trail = new Trail([focusOf(loaded, first.text, 0)]);
 			message = first ? undefined : 'No Chinese text found';
 		} catch (error) {
 			if (!signal.aborted) message = String(error);
@@ -117,8 +119,9 @@
 			segments = loaded.words.split(text);
 			const place = placeOfChange(before, segments);
 			const word = place === undefined ? undefined : textsOf(segments)[place];
-			if (place === undefined || !word) focus = undefined;
-			else if (focus?.place !== place || focus.word !== word) focus = focusOf(loaded, word, place);
+			if (place === undefined || !word) trail = new Trail();
+			else if (focus?.place === place && focus.word === word) trail = new Trail([focus]);
+			else trail = new Trail([focusOf(loaded, word, place)]);
 		} catch (error) {
 			if (!signal.aborted) message = String(error);
 		}
@@ -131,7 +134,7 @@
 	/** Looks at something else. Looking at the same again changes nothing, so no shutter moves. */
 	function look(next: Focus): void {
 		if (focus?.place === next.place && isSameCharacter(focus.character, next.character)) return;
-		focus = next;
+		trail = trail.walk(next);
 	}
 
 	function chooseWord(place: number): void {
@@ -160,7 +163,13 @@
 			onword={chooseWord}
 		/>
 		<WordPane {word} {character} oncharacter={chooseCharacter} />
-		<CharacterPane {character} {explanation} oncharacter={chooseCharacter} />
+		<CharacterPane
+			{character}
+			{explanation}
+			oncharacter={chooseCharacter}
+			onback={() => (trail = trail.back())}
+			onforward={() => (trail = trail.forward())}
+		/>
 	</div>
 	<Frame />
 	<Help bind:open={helping} />

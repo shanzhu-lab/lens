@@ -79,6 +79,7 @@
 				<li>Take a picture, open one, or write a text.</li>
 				<li>Pinch to zoom, drag to move, and tap a word.</li>
 				<li>Pick a character of the word, and tap its parts to walk on.</li>
+				<li>Swipe right over the character to go back, and left to go forward.</li>
 			</ul>
 			<p>
 				A part gives its character the <b class="meaning">meaning</b>, the <b class="sound">sound</b>,

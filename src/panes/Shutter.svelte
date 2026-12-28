@@ -52,6 +52,7 @@
 		border-radius: 1.6rem;
 		background: var(--surface);
 		overflow: hidden;
+		touch-action: pan-y;
 	}
 	.goods {
 		height: 100%;
@@ -59,6 +60,7 @@
 		font-size: var(--text-size);
 		overflow-y: auto;
 		overscroll-behavior: contain;
+		touch-action: pan-y;
 	}
 	.curtain {
 		--fall: linear(
