@@ -18,10 +18,12 @@
 		character: Character | undefined;
 		/** Whether to explain that the letters can be chosen. */
 		tutorial: boolean;
+		/** What to tell the user in place of the letters, while there are none. */
+		hint: string | undefined;
 		/** Takes a character and the place of its word. */
 		oncharacter: (character: Character, place: number) => void;
 	}
-	let { words, bands, current, character, tutorial, oncharacter }: Props = $props();
+	let { words, bands, current, character, tutorial, hint, oncharacter }: Props = $props();
 
 	const letters = $derived(words.flatMap(lettersOf));
 	const rows = $derived(Math.max(0, ...bands.map(({ row }) => row + 1)));
@@ -56,6 +58,7 @@
 </script>
 
 <header lang="zh" style:--rows={rows} style:--letters={letters.length} {@attach follow}>
+	{#if hint && letters.length === 0}<p class="alone" lang="en">{hint}</p>{/if}
 	{#if tutorial && letters.length > 0}
 		<div class="room" lang="en">
 			<p><span class="hint">Select words&nbsp;and characters</span> <Arrow shape="right" /></p>
@@ -119,6 +122,9 @@
 		color: var(--cream);
 		font: 700 var(--tag-size) / 1.15 var(--font);
 		text-align: center;
+	}
+	.alone {
+		font-size: 0.875rem;
 	}
 	@container (max-width: 4.85rem) {
 		p {

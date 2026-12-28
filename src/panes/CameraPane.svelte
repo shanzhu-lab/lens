@@ -76,6 +76,11 @@
 		problem ?? message ?? (run || marks.length ? undefined : loading) ?? (live ? unavailable : undefined)
 	);
 
+	/** Whether there is a live image, which can be zoomed. */
+	export function isFilming(): boolean {
+		return liveView?.isOpen() ?? false;
+	}
+
 	async function take(shot: () => Promise<ImageBitmap>): Promise<void> {
 		problem = undefined;
 		try {

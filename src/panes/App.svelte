@@ -53,6 +53,7 @@
 	let copied = false;
 	let message = $state<string>();
 	let helping = $state(false);
+	let cameraPane = $state<CameraPane>();
 	let reading = new AbortController();
 
 	const library = $derived(kit.library);
@@ -247,6 +248,7 @@
 <main>
 	<div class="panes" inert={helping}>
 		<CameraPane
+			bind:this={cameraPane}
 			{picture}
 			{tutorial}
 			{pieces}
@@ -272,6 +274,7 @@
 			{word}
 			{character}
 			{tutorial}
+			hint={cameraPane?.isFilming() ? 'Pinch to zoom' : undefined}
 			{read}
 			oncharacter={chooseCharacter}
 			onexample={chooseExample}
