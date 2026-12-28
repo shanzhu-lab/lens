@@ -99,9 +99,9 @@
 					<ul>
 						<li>
 							<b>iPhone and iPad</b>: in Safari, tap Share, then <b>Add to Home Screen</b>. Share may be behind the
-							<b>⋯</b> button, and Add to Home Screen behind <b>View More</b>.
+							<kbd>⋯</kbd> button, and Add to Home Screen behind <b>View More</b>.
 						</li>
-						<li><b>Android</b>: in Chrome, tap <b>⋮</b>, then <b>Add to Home screen</b> or <b>Install app</b>.</li>
+						<li><b>Android</b>: in Chrome, tap <kbd>⋮</kbd>, then <b>Add to Home screen</b> or <b>Install app</b>.</li>
 					</ul>
 					<p>Then open it from there once with a connection and let it load. After that it works without one.</p>
 				</section>
@@ -206,6 +206,20 @@
 	}
 	li {
 		margin: 0.3rem 0;
+	}
+	kbd {
+		display: inline-grid;
+		place-items: center;
+		width: 1.35em;
+		height: 1.35em;
+		border: 1.5px solid var(--line);
+		border-radius: 50%;
+		background: var(--plate);
+		color: var(--accent);
+		font: inherit;
+		font-weight: 800;
+		line-height: 1;
+		vertical-align: middle;
 	}
 	@media (display-mode: standalone) {
 		.install {
