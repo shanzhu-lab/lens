@@ -2,19 +2,24 @@ import { existsSync, readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { Chars, type Part } from './chars';
 import type { Characters } from './chars/guder';
+import { Grammar } from './grammar';
+import { bandsOf } from './panes/bands';
 import { Words } from './words';
 
-const read = (name: string) => readFileSync(new URL(`../static/data/${name}`, import.meta.url), 'utf8');
+const open = (name: string) => readFileSync(new URL(`../static/data/${name}`, import.meta.url));
+const read = (name: string) => open(name).toString('utf8');
 
 describe.skipIf(!existsSync(new URL('../static/data', import.meta.url)))('the datasets', () => {
 	let words: Words;
 	let guder: Characters;
 	let chars: Chars;
+	let grammar: Grammar;
 
-	beforeAll(() => {
+	beforeAll(async () => {
 		words = new Words(read('handedict.u8'), read('cedict.u8'));
 		guder = JSON.parse(read('characters.json')) as Characters;
 		chars = new Chars(guder, JSON.parse(read('outlines.json')));
+		grammar = await Grammar.start(open('sentence-roles.wasm'));
 	});
 
 	const split = (text: string) =>
@@ -30,6 +35,56 @@ describe.skipIf(!existsSync(new URL('../static/data', import.meta.url)))('the da
 		expect(split('营业时间：上午九点至下午六点')).toEqual(['营业时间', '上午', '九点', '至', '下午', '六点']);
 		expect(split('請勿觸摸展品')).toEqual(['請勿', '觸摸', '展品']);
 		expect(split('緊急出口')).toEqual(['緊急出口']);
+	});
+
+	const partsOf = (text: string) => {
+		const segments = words.split(text);
+		const chinese = segments.filter((segment) => segment.chinese).map((segment) => segment.text);
+		return bandsOf(segments, (all) =>
+			grammar.analyze(all.map(({ text }) => words.look(text).headwords[0]?.simplified ?? text))
+		).map(({ role, start, end, row }) => `${'_'.repeat(row)}${chinese.slice(start, end).join('')} ${role}`);
+	};
+
+	it('mark the parts of a sentence', () => {
+		expect(partsOf('山竹很好吃')).toEqual(['山竹 subject', '很 adverbial', '好吃 predicate']);
+		expect(partsOf('我买了一本书。')).toEqual(['我 subject', '买 predicate', '一本 attributive', '书 object']);
+		expect(partsOf('老师让我们写汉字')).toEqual([
+			'老师 subject',
+			'让 predicate',
+			'我们 pivot',
+			'写 predicate',
+			'汉字 object'
+		]);
+	});
+
+	it('mark the parts of a sentence in traditional characters', () => {
+		expect(partsOf('我買了一本書。')).toEqual(['我 subject', '買 predicate', '一本 attributive', '書 object']);
+	});
+
+	it('mark a verb that is an object with its own words', () => {
+		expect(partsOf('我喜欢看电影')).toEqual([
+			'我 subject',
+			'喜欢 predicate',
+			'看 predicate',
+			'电影 object',
+			'_看电影 object'
+		]);
+	});
+
+	it('keep the clauses of a sentence apart', () => {
+		expect(partsOf('  妈妈是老师，爸爸是医生。  ')).toEqual([
+			'妈妈 subject',
+			'是 predicate',
+			'老师 object',
+			'爸爸 subject',
+			'是 predicate',
+			'医生 object'
+		]);
+	});
+
+	it('leave signs without parts', () => {
+		expect(partsOf('禁止停车')).toEqual([]);
+		expect(partsOf('請勿觸摸展品')).toEqual([]);
 	});
 
 	it('give both forms of the characters of a word', () => {

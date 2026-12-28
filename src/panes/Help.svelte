@@ -2,6 +2,7 @@
 	import {
 		data,
 		impressum,
+		libraries,
 		loadLicense,
 		loadNotice,
 		loadSoftware,
@@ -88,6 +89,12 @@
 					A part gives its character the <b class="meaning">meaning</b>, the <b class="sound">sound</b>,
 					<b class="both">both</b> or <b class="neither">neither</b>.
 				</p>
+				<p>
+					Under a sentence you paint over are its parts: the subject (subj), predicate (pred) and object (obj), what
+					modifies a noun (attr) or a verb (adv), and the complement (comp). A pivot is the object of one verb and the
+					subject of the next. The parts are found by rules, which leave out what they do not settle and are sometimes
+					wrong.
+				</p>
 				<p class="privacy">
 					<strong>
 						Your pictures and texts are never uploaded and never stored. Text is recognized on your device.
@@ -122,6 +129,9 @@
 				<h2>Licenses</h2>
 				{#each licenses as license (license)}{@render text(license, () => loadLicense(license))}{/each}
 				<h2>Software</h2>
+				<ul>
+					{#each libraries as library (library.title)}{@render credit(library)}{/each}
+				</ul>
 				{#await loadSoftware() then packages}
 					{#each packages as { name, version, license, text: terms } (name)}
 						{@render text(`${name} ${version}, ${license}`, () => Promise.resolve(terms))}

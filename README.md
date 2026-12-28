@@ -11,12 +11,13 @@
 - **Camera**: takes a picture or opens one from the photo library, and marks the words in it. A word is tapped, and any run of characters is painted over with a finger.
 - **Text**: takes typed or pasted text instead of a picture, and splits it into words.
 - **Word**: shows the entries of the chosen word in HanDeDict, in German, and CC-CEDICT, in English.
+- **Sentence**: marks the parts of a sentence that is painted over, such as its subject and object. They are found by rules and are sometimes wrong.
 - **Character**: shows Guder's explanation of the chosen character in German, and its parts, colored by their role.
 - **Offline**: stores the app, the models and the data on the phone.
 
 ## Usage
 
-Open [shanzhu.de/lens](https://shanzhu.de/lens/) in the browser of the phone and add it to the Home Screen. It is developed for Safari on the iPhone. The first start asks before it downloads the models and dictionaries, about 43 MB. They are then stored on the phone, and later starts read them from there.
+Open [shanzhu.de/lens](https://shanzhu.de/lens/) in the browser of the phone and add it to the Home Screen. It is developed for Safari on the iPhone. The first start asks before it downloads the models and dictionaries, about 46 MB. They are then stored on the phone, and later starts read them from there.
 
 It is built from these datasets:
 
@@ -27,7 +28,7 @@ It is built from these datasets:
 | [dict-handedict](https://github.com/shanzhu-lab/dict-handedict)         | `flake.lock`          |
 | [dict-cedict](https://github.com/shanzhu-lab/dict-cedict)               | `flake.lock`          |
 
-The text is recognized by [PP-OCRv6](https://huggingface.co/snowfluke/ppu-paddle-ocr-models), whose models are pinned in `flake.lock` too.
+The text is recognized by [PP-OCRv6](https://huggingface.co/snowfluke/ppu-paddle-ocr-models), whose models are pinned in `flake.lock` too. The parts of a sentence are marked by [sentence-roles](https://github.com/shanzhu-lab/sentence-roles), which is pinned there as well.
 
 ## Development
 

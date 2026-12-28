@@ -28,6 +28,13 @@
         treefmt-nix.follows = "treefmt-nix";
       };
     };
+    sentence-roles = {
+      url = "github:shanzhu-lab/sentence-roles";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        treefmt-nix.follows = "treefmt-nix";
+      };
+    };
     detection-small = {
       url = "https://huggingface.co/snowfluke/ppu-paddle-ocr-models/resolve/b703cc4d45acb2fd6efa0f1de1abc2c6d2938730/detection/PP-OCRv6_small_det.onnx";
       flake = false;
@@ -120,6 +127,7 @@
         dict-handedict = inputs.dict-handedict.packages.${pkgs.stdenv.hostPlatform.system}.full;
         dict-cedict = inputs.dict-cedict.packages.${pkgs.stdenv.hostPlatform.system}.full;
         chars-makemeahanzi = inputs.chars-makemeahanzi.packages.${pkgs.stdenv.hostPlatform.system}.default;
+        sentence-roles = inputs.sentence-roles.packages.${pkgs.stdenv.hostPlatform.system}.web;
         models = pkgs.linkFarm "lens-models" {
           "small/detection.onnx" = inputs.detection-small;
           "small/recognition.onnx" = inputs.recognition-small;

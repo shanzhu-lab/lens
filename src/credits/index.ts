@@ -1,6 +1,6 @@
 import { load } from '../load';
 
-/** Whose work a dataset or model is, where it comes from, and under which license, by its SPDX identifier. */
+/** Whose work a dataset, a model or a library is, where it comes from, and under which license, by its SPDX identifier. */
 export interface Credit {
 	title: string;
 	author: string;
@@ -79,6 +79,18 @@ export const models: Credit[] = [
 		source: 'https://huggingface.co/snowfluke/ppu-paddle-ocr-models',
 		license: 'Apache-2.0',
 		change: 'unchanged from the conversion'
+	}
+];
+
+/** The libraries of Shanzhu that ship in the app. */
+export const libraries: Credit[] = [
+	{
+		title: 'sentence-roles',
+		author: 'Adrian Hill, with the dictionary of jieba by Sun Junyi',
+		source: `${organization}/sentence-roles`,
+		license: 'MIT OR Apache-2.0',
+		change: 'compiled to WebAssembly, with the crates its notice names',
+		notice: 'sentence-roles'
 	}
 ];
 

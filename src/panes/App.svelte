@@ -2,10 +2,12 @@
 	import { onMount } from 'svelte';
 	import { isSameCharacter, type Character } from '../character';
 	import { Chars } from '../chars';
+	import { Grammar } from '../grammar';
 	import { followLoading } from '../load';
 	import { Recognizer, type Piece } from '../ocr';
 	import { storeForOffline } from '../offline';
 	import { Words, type Segment } from '../words';
+	import { bandsOf, type Band } from './bands';
 	import CameraPane from './CameraPane.svelte';
 	import CharacterPane from './CharacterPane.svelte';
 	import Frame from './Frame.svelte';
@@ -20,6 +22,7 @@
 	interface Library {
 		words: Words;
 		chars: Chars;
+		grammar: Grammar;
 	}
 
 	/** Where the selected words are: at a place among the words of the text, or under a line painted over the picture. */
@@ -29,6 +32,8 @@
 	interface Focus {
 		source: Source;
 		words: string[];
+		/** The parts the words play, if they were painted over together. */
+		bands: Band[];
 		current: number;
 		character: Character;
 	}
@@ -60,6 +65,7 @@
 	const selected = $derived(painting ? unfinished : (focus?.words ?? []));
 	const words = $derived(selected.flatMap((text) => library?.words.look(text) ?? []));
 	const current = $derived(painting ? undefined : focus?.current);
+	const bands = $derived(painting ? [] : (focus?.bands ?? []));
 	const text = $derived(focus?.words[focus.current]);
 	const word = $derived(text === undefined ? undefined : library?.words.look(text));
 	const character = $derived(focus?.character);
@@ -74,8 +80,8 @@
 	});
 
 	async function loadLibrary(): Promise<Library> {
-		const [words, chars] = await Promise.all([Words.load(), Chars.load()]);
-		library = { words, chars };
+		const [words, chars, grammar] = await Promise.all([Words.load(), Chars.load(), Grammar.load()]);
+		library = { words, chars, grammar };
 		return library;
 	}
 
@@ -113,11 +119,11 @@
 	}
 
 	/** The focus on the first character of the first of some words. */
-	function focusOf(library: Library, words: string[], source: Source): Focus {
+	function focusOf(library: Library, words: string[], source: Source, bands: Band[] = []): Focus {
 		const [first] = words;
 		const character = first && library.words.look(first).characters[0];
 		if (!character) throw new Error(`${first} has no Chinese character`);
-		return { source, words, current: 0, character };
+		return { source, words, bands, current: 0, character };
 	}
 
 	async function recognize(taken: ImageBitmap, signal: AbortSignal): Promise<Piece[]> {
@@ -187,8 +193,16 @@
 	function choosePainted(text: string, line: Point[]): void {
 		painted = undefined;
 		if (!library) return;
-		const words = textsOf(library.words.split(text));
-		if (words.length > 0) look(focusOf(library, words, { line }));
+		const split = library.words.split(text);
+		const words = textsOf(split);
+		if (words.length > 0) look(focusOf(library, words, { line }, bandsIn(library, split)));
+	}
+
+	/** The parts the words of a split text play. The rules read simplified Chinese, so a word is given to them in that. */
+	function bandsIn({ words, grammar }: Library, split: Segment[]): Band[] {
+		return bandsOf(split, (segments) =>
+			grammar.analyze(segments.map(({ text }) => words.look(text).headwords[0]?.simplified ?? text))
+		);
 	}
 
 	function chooseCharacter(chosen: Character, current = focus?.current): void {
@@ -215,7 +229,7 @@
 			onpaint={(text) => (painted = text)}
 			onpainted={choosePainted}
 		/>
-		<WordPane {words} {current} {word} {character} {tutorial} oncharacter={chooseCharacter} />
+		<WordPane {words} {bands} {current} {word} {character} {tutorial} oncharacter={chooseCharacter} />
 		<CharacterPane
 			{character}
 			{explanation}

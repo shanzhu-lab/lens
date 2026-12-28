@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Character } from '../character';
 	import type { Word } from '../words';
+	import type { Band } from './bands';
 	import Shutter from './Shutter.svelte';
 	import Sign from './Sign.svelte';
 	import shan from './art/shan.webp';
@@ -8,6 +9,8 @@
 	interface Props {
 		/** The words that are selected. */
 		words: Word[];
+		/** The parts the words play in their sentence. */
+		bands: Band[];
 		/** The place of the word that is explained among them, or undefined while they are still being selected. */
 		current: number | undefined;
 		/** The word that is explained. */
@@ -19,11 +22,11 @@
 		/** Takes a character and the place of its word. */
 		oncharacter: (character: Character, place: number) => void;
 	}
-	let { words, current, word, character, tutorial, oncharacter }: Props = $props();
+	let { words, bands, current, word, character, tutorial, oncharacter }: Props = $props();
 </script>
 
 <section aria-label="Word">
-	<Sign {words} {current} {character} {tutorial} {oncharacter} />
+	<Sign {words} {bands} {current} {character} {tutorial} {oncharacter} />
 	<Shutter show={word} painted={shan}>
 		{#snippet children({ text, headwords })}
 			{#each headwords as { simplified, traditional, lookups } (simplified + traditional)}

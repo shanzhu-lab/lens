@@ -1,6 +1,6 @@
 /**
  * Collects in `static/` what Lens serves beside its code:
- * the models and datasets its flake pins, and the build of `chars-guder` in `vendor/`, each with its notice and licenses.
+ * the models, datasets and rules its flake pins, and the build of `chars-guder` in `vendor/`, each with its notice and licenses.
  */
 import { execFile } from 'node:child_process';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -58,17 +58,19 @@ function cutOutlines({ meta, characters }: MakeMeAHanzi, guder: Guder, day: stri
 }
 
 const guder = join(root, 'vendor/chars-guder');
-const [models, handedict, cedict, makemeahanzi] = await Promise.all([
+const [models, handedict, cedict, makemeahanzi, sentenceRoles] = await Promise.all([
 	build('.#models'),
 	build('.#dict-handedict'),
 	build('.#dict-cedict'),
-	build('.#chars-makemeahanzi')
+	build('.#chars-makemeahanzi'),
+	build('.#sentence-roles')
 ]);
-const datasets = {
+const builds = {
 	'dict-handedict': handedict,
 	'dict-cedict': cedict,
 	'chars-guder': guder,
-	'chars-makemeahanzi': makemeahanzi
+	'chars-makemeahanzi': makemeahanzi,
+	'sentence-roles': sentenceRoles
 };
 
 for (const folder of ['models', 'data', 'credits']) await rm(join(out, folder), { recursive: true, force: true });
@@ -83,6 +85,7 @@ for (const size of ['small', 'tiny']) {
 }
 await writeFile(join(out, 'data/handedict.u8'), await readFile(join(handedict, 'dict-handedict.u8')));
 await writeFile(join(out, 'data/cedict.u8'), await readFile(join(cedict, 'dict-cedict.u8')));
+await writeFile(join(out, 'data/sentence-roles.wasm'), await readFile(join(sentenceRoles, 'sentence-roles.wasm')));
 
 const characters = await readJson<Guder>(join(guder, 'characters.json'));
 await writeFile(join(out, 'data/characters.json'), JSON.stringify(characters));
@@ -90,10 +93,10 @@ const strokes = await readJson<MakeMeAHanzi>(join(makemeahanzi, 'strokes.json'))
 const outlines = cutOutlines(strokes, characters, await dayOfCommit());
 await writeFile(join(out, 'data/outlines.json'), JSON.stringify(outlines));
 
-for (const [name, result] of Object.entries(datasets)) {
+for (const [name, result] of Object.entries(builds)) {
 	await writeFile(join(out, 'credits/notices', `${name}.md`), await readFile(join(result, 'NOTICE.md')));
 }
-for (const result of [models, ...Object.values(datasets)]) {
+for (const result of [models, ...Object.values(builds)]) {
 	for (const license of await readdir(join(result, 'LICENSES'))) {
 		await writeFile(join(out, 'credits/licenses', license), await readFile(join(result, 'LICENSES', license)));
 	}
