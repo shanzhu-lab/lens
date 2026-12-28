@@ -162,7 +162,8 @@
 		getSelection()!.setBaseAndExtent(caret.startContainer, caret.startOffset, caret.endContainer, caret.endOffset);
 	}
 
-	function clear(): void {
+	/** Deletes the text, to write another one. */
+	export function clear(): void {
 		ontext('');
 		write();
 	}
@@ -196,7 +197,6 @@
 		onblur={leave}
 	></div>
 </div>
-{#if !blank}<button class="lump" onclick={clear}>Clear</button>{/if}
 
 <style>
 	.pane {
@@ -217,7 +217,7 @@
 	.corner {
 		float: right;
 		width: 4.4rem;
-		height: 5.9rem;
+		height: 4.3rem;
 	}
 	.text {
 		min-height: 100%;
@@ -240,13 +240,5 @@
 		content: '中文…';
 		opacity: 0.6;
 		pointer-events: none;
-	}
-	button {
-		position: absolute;
-		top: 4.35rem;
-		right: 0.75rem;
-		padding: 0.3rem 0.75rem;
-		font-size: var(--tag-size);
-		font-weight: 700;
 	}
 </style>

@@ -4,11 +4,12 @@
 -->
 <script lang="ts" module>
 	import camera from './art/camera.webp?inline';
+	import clear from './art/clear.webp?inline';
 	import library from './art/library.webp?inline';
 	import shoot from './art/shoot.webp?inline';
 	import text from './art/text.webp?inline';
 
-	const pictures = { camera, library, shoot, text };
+	const pictures = { camera, clear, library, shoot, text };
 </script>
 
 <script lang="ts">

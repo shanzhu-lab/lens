@@ -181,6 +181,16 @@
 			</button>
 		{/if}
 		<button class="round" aria-label="Write a text" onclick={write} {@attach squish}><Key name="text" /></button>
+		{#if text !== undefined}
+			<button
+				class={['round', 'clear', { empty: text === '' }]}
+				aria-label="Clear the text"
+				onclick={() => textView!.clear()}
+				{@attach squish}
+			>
+				<Key name="clear" />
+			</button>
+		{/if}
 	</div>
 </section>
 
@@ -190,6 +200,7 @@
 		--main: 3.28rem;
 		--apart: 2.12rem;
 		--low: 0.35rem;
+		container-type: inline-size;
 		position: relative;
 		border-radius: 1.6rem;
 		background: var(--night);
@@ -250,6 +261,25 @@
 	.main {
 		width: var(--main);
 		height: var(--main);
+	}
+	.clear {
+		position: absolute;
+		right: 0.8rem;
+	}
+	.empty {
+		visibility: hidden;
+	}
+	@container (max-width: 20rem) {
+		.controls:has(.clear) {
+			flex-wrap: nowrap;
+			justify-content: space-between;
+			gap: 0;
+			padding-inline: 0.8rem;
+		}
+		.clear {
+			position: relative;
+			right: 0;
+		}
 	}
 	input {
 		position: absolute;
