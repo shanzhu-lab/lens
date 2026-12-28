@@ -148,7 +148,7 @@
 	.below {
 		position: absolute;
 		right: 0.3rem;
-		bottom: 0.4rem;
+		bottom: 0.15rem;
 		flex-direction: column;
 		gap: 0;
 	}
@@ -167,7 +167,7 @@
 		--aside: -0.4rem;
 		width: var(--round);
 		white-space: normal;
-		translate: var(--aside) 0.5rem;
+		translate: var(--aside) 0.1rem;
 	}
 	.round:last-child {
 		--aside: 0.4rem;

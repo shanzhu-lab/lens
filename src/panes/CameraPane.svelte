@@ -160,10 +160,10 @@
 
 <style>
 	section {
-		--round: 3.1rem;
-		--main: 4.1rem;
-		--apart: 1.4rem;
-		--low: 0.7rem;
+		--round: 2.48rem;
+		--main: 3.28rem;
+		--apart: 2.12rem;
+		--low: 0.35rem;
 		position: relative;
 		border-radius: 1.6rem;
 		background: var(--night);
