@@ -9,15 +9,18 @@ export interface Mark {
 
 const LEAST_CONFIDENCE = 0.5;
 
-/** The Chinese words in the pieces of a picture, in reading order. Pieces read with little confidence are left out. */
+/** The pieces without those read with little confidence. */
+export function legible(pieces: Piece[]): Piece[] {
+	return pieces.filter(({ confidence }) => confidence >= LEAST_CONFIDENCE);
+}
+
+/** The Chinese words in the legible pieces of a picture, in reading order. */
 export function marksOf(pieces: Piece[], split: (text: string) => Segment[]): Mark[] {
-	return pieces
-		.filter(({ confidence }) => confidence >= LEAST_CONFIDENCE)
-		.flatMap((piece) =>
-			split(piece.text)
-				.filter(({ chinese }) => chinese)
-				.map(({ text, start }) => ({ text, box: locate(piece, start, start + text.length) }))
-		);
+	return legible(pieces).flatMap((piece) =>
+		split(piece.text)
+			.filter(({ chinese }) => chinese)
+			.map(({ text, start }) => ({ text, box: locate(piece, start, start + text.length) }))
+	);
 }
 
 /** The place of the mark nearest to a point of the picture, if one is within reach. */

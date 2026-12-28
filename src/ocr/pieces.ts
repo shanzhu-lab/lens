@@ -17,7 +17,8 @@ const TALL = 1.5;
 const NARROW_CHARACTER = 0.55;
 const MARGIN = 0.25;
 
-function isVertical({ text, box }: Piece): boolean {
+/** Whether a piece is a column, read from top to bottom. */
+export function isVertical({ text, box }: Piece): boolean {
 	return [...text].length > 1 && box.height >= TALL * box.width;
 }
 

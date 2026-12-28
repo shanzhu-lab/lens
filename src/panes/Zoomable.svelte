@@ -1,7 +1,21 @@
+<script module lang="ts">
+	import type { Point } from './view';
+
+	/** What one finger or the mouse draws with, in place of moving what is looked at. */
+	export interface Pen {
+		/** Takes the line so far, in the pixels of what is looked at, and their scale. */
+		draw: (line: Point[], scale: number) => void;
+		/** Finishes the line. */
+		lift: () => void;
+		/** Gives the line up, as another finger joined to zoom or the system took over. */
+		drop: () => void;
+	}
+</script>
+
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { onTrackpad } from './trackpad';
-	import { enlarge, move, place, type Placement, type Point, type Size, type View } from './view';
+	import { enlarge, move, place, type Placement, type Size, type View } from './view';
 
 	interface Props {
 		/** The size of what is looked at, in its own pixels. */
@@ -12,9 +26,11 @@
 		onview: (view: View) => void;
 		/** Takes a tap that moved nothing, with its place in the pixels of what is looked at and their scale. */
 		ontap?: (event: MouseEvent, at: Point, scale: number) => void;
+		/** What to draw with. Without it, one finger moves what is looked at. */
+		pen?: Pen;
 		children: Snippet<[Placement]>;
 	}
-	let { size, view, pane = $bindable({ width: 1, height: 1 }), onview, ontap, children }: Props = $props();
+	let { size, view, pane = $bindable({ width: 1, height: 1 }), onview, ontap, pen, children }: Props = $props();
 
 	const STILL = 8;
 
@@ -22,6 +38,7 @@
 
 	const fingers = new Map<number, Point>();
 	let travelled = 0;
+	let line: Point[] | undefined;
 	let element: HTMLElement;
 
 	function pointOf({ clientX, clientY }: { clientX: number; clientY: number }): Point {
@@ -29,9 +46,19 @@
 		return { x: clientX - left, y: clientY - top };
 	}
 
+	function lookedAt({ x, y }: Point): Point {
+		const { scale, left, top } = placement;
+		return { x: (x - left) / scale, y: (y - top) / scale };
+	}
+
 	function press(event: PointerEvent): void {
 		if (event.button !== 0) return;
-		if (fingers.size === 0) travelled = 0;
+		if (fingers.size === 0) {
+			travelled = 0;
+			line = [lookedAt(pointOf(event))];
+		} else {
+			endLine('drop');
+		}
 		if (fingers.size < 2) fingers.set(event.pointerId, pointOf(event));
 	}
 
@@ -45,18 +72,30 @@
 		element.setPointerCapture(event.pointerId);
 		const before = [...fingers.values()];
 		fingers.set(event.pointerId, to);
-		onview(move(view, size, pane, before, [...fingers.values()]));
+		if (!pen || before.length > 1) {
+			onview(move(view, size, pane, before, [...fingers.values()]));
+		} else if (line) {
+			line = [...line, lookedAt(to)];
+			pen.draw(line, placement.scale);
+		}
+	}
+
+	function endLine(how: 'lift' | 'drop'): void {
+		if (line && line.length > 1) pen?.[how]();
+		line = undefined;
 	}
 
 	function release(event: PointerEvent): void {
-		fingers.delete(event.pointerId);
+		if (fingers.delete(event.pointerId)) endLine('lift');
+	}
+
+	function cancel(event: PointerEvent): void {
+		if (fingers.delete(event.pointerId)) endLine('drop');
 	}
 
 	function tap(event: MouseEvent): void {
 		if (travelled >= STILL) return;
-		const { x, y } = pointOf(event);
-		const { scale, left, top } = placement;
-		ontap?.(event, { x: (x - left) / scale, y: (y - top) / scale }, scale);
+		ontap?.(event, lookedAt(pointOf(event)), placement.scale);
 	}
 
 	function followTrackpad(target: HTMLElement): () => void {
@@ -81,7 +120,7 @@
 	onpointerdown={press}
 	onpointermove={drag}
 	onpointerup={release}
-	onpointercancel={release}
+	onpointercancel={cancel}
 	onclick={tap}
 >
 	{@render children(placement)}

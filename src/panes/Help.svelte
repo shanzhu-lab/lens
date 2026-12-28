@@ -79,8 +79,9 @@
 				</p>
 				<ul>
 					<li>Take a picture, open one, or write a text.</li>
-					<li>Pinch to zoom, drag to move, and tap a word.</li>
-					<li>Pick a character of the word, and tap its parts to walk on.</li>
+					<li>Tap a word, or paint over characters with one finger to select them all.</li>
+					<li>Pinch to zoom, and drag with two fingers to move.</li>
+					<li>Pick a character of the selection, and tap its parts to walk on.</li>
 					<li>Swipe right over the character to go back, and left to go forward.</li>
 				</ul>
 				<p>

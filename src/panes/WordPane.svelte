@@ -6,16 +6,22 @@
 	import shan from './art/shan.webp';
 
 	interface Props {
+		/** The words that are selected. */
+		words: Word[];
+		/** The place of the word that is explained among them, or undefined while they are still being selected. */
+		current: number | undefined;
+		/** The word that is explained. */
 		word: Word | undefined;
 		/** The character the Character pane shows. */
 		character: Character | undefined;
-		oncharacter: (character: Character) => void;
+		/** Takes a character and the place of its word. */
+		oncharacter: (character: Character, place: number) => void;
 	}
-	let { word, character, oncharacter }: Props = $props();
+	let { words, current, word, character, oncharacter }: Props = $props();
 </script>
 
 <section aria-label="Word">
-	<Sign {word} {character} {oncharacter} />
+	<Sign {words} {current} {character} {oncharacter} />
 	<Shutter show={word} painted={shan}>
 		{#snippet children({ text, headwords })}
 			{#each headwords as { simplified, traditional, lookups } (simplified + traditional)}

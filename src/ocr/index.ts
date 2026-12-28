@@ -5,7 +5,7 @@ import { inReadingOrder, type Piece } from './pieces';
 import type { Setup } from './setup';
 import type { Request, Response } from './worker';
 
-export { locate, type Box, type Piece } from './pieces';
+export { isVertical, locate, type Box, type Piece } from './pieces';
 export type { Setup } from './setup';
 
 const CHOSEN: Setup = { model: 'small', threads: 1 };

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { flushSync } from 'svelte';
 	import { openPicture } from '../camera';
+	import type { Piece } from '../ocr';
 	import type { Segment } from '../words';
 	import { hole } from './Frame.svelte';
 	import Key from './Key.svelte';
@@ -9,10 +10,13 @@
 	import PictureView from './PictureView.svelte';
 	import { squish } from './squish';
 	import TextView from './TextView.svelte';
+	import type { Point } from './view';
 
 	interface Props {
 		/** The picture that is read, or undefined to show the live image or a text. */
 		picture: ImageBitmap | undefined;
+		/** The text read in the picture. */
+		pieces: Piece[];
 		marks: Mark[];
 		/** The segments of the text that is written, or undefined if none is. */
 		segments: Segment[] | undefined;
@@ -21,14 +25,35 @@
 		/** How far loading is or why it failed, or undefined once everything is loaded. */
 		loading: string | undefined;
 		focused: number | undefined;
+		/** The line painted over the characters in the focus. */
+		line: Point[] | undefined;
 		onpicture: (picture: ImageBitmap) => void;
 		/** Takes the text with every change of it. */
 		ontext: (text: string) => void;
 		/** Takes the picture or text away. */
 		onclear: () => void;
 		onword: (place: number) => void;
+		/** Takes the text under a line with every change of it, and undefined if the line is given up. */
+		onpaint: (text: string | undefined) => void;
+		/** Takes the text under a line, and the line, once it is finished. */
+		onpainted: (text: string, line: Point[]) => void;
 	}
-	let { picture, marks, segments, message, loading, focused, onpicture, ontext, onclear, onword }: Props = $props();
+	let {
+		picture,
+		pieces,
+		marks,
+		segments,
+		message,
+		loading,
+		focused,
+		line,
+		onpicture,
+		ontext,
+		onclear,
+		onword,
+		onpaint,
+		onpainted
+	}: Props = $props();
 
 	let liveView = $state<LiveView>();
 	let field = $state<HTMLTextAreaElement>();
@@ -81,7 +106,7 @@
 	{#if filming}
 		<LiveView bind:this={liveView} onproblem={(why) => (unavailable = `No camera: ${why}`)} />
 	{:else if picture}
-		<PictureView {picture} {marks} {focused} {onword} />
+		<PictureView {picture} {pieces} {marks} {focused} {line} {onword} {onpaint} {onpainted} />
 	{:else if writing}
 		<div class="writing">
 			<textarea

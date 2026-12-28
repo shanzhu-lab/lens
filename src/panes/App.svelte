@@ -3,7 +3,7 @@
 	import { isSameCharacter, type Character } from '../character';
 	import { Chars } from '../chars';
 	import { followLoading } from '../load';
-	import { Recognizer } from '../ocr';
+	import { Recognizer, type Piece } from '../ocr';
 	import { storeForOffline } from '../offline';
 	import { Words, type Segment } from '../words';
 	import CameraPane from './CameraPane.svelte';
@@ -12,6 +12,7 @@
 	import Help from './Help.svelte';
 	import { marksOf, type Mark } from './marks';
 	import { Trail } from './trail';
+	import type { Point } from './view';
 	import WordPane from './WordPane.svelte';
 	import { placeOfChange } from './writing';
 
@@ -20,10 +21,14 @@
 		chars: Chars;
 	}
 
-	/** What is looked at: a character, and the word it came from by its place among the words of the text. */
+	/** Where the selected words are: at a place among the words of the text, or under a line painted over the picture. */
+	type Source = { place: number; line?: never } | { place?: never; line: Point[] };
+
+	/** What is looked at: the selected words, the current one of them, and a character, which need not be one of it. */
 	interface Focus {
-		place: number;
-		word: string;
+		source: Source;
+		words: string[];
+		current: number;
 		character: Character;
 	}
 
@@ -33,7 +38,9 @@
 	let library = $state.raw<Library>();
 	let trail = $state.raw(new Trail<Focus>());
 	let picture = $state.raw<ImageBitmap>();
+	let pieces = $state.raw<Piece[]>([]);
 	let marks = $state.raw<Mark[]>([]);
+	let painted = $state<string>();
 	let segments = $state.raw<Segment[]>();
 	let message = $state<string>();
 	let percent = $state(0);
@@ -45,7 +52,12 @@
 	const progress = $derived(percent < 100 ? `Loading ${percent}%` : 'Starting');
 	const loadingNote = $derived(failure ?? (ready ? undefined : progress));
 	const focus = $derived(trail.current);
-	const text = $derived(focus?.word);
+	const unfinished = $derived(textsOf(painted ? (library?.words.split(painted) ?? []) : []));
+	const painting = $derived(unfinished.length > 0);
+	const selected = $derived(painting ? unfinished : (focus?.words ?? []));
+	const words = $derived(selected.flatMap((text) => library?.words.look(text) ?? []));
+	const current = $derived(painting ? undefined : focus?.current);
+	const text = $derived(focus?.words[focus.current]);
 	const word = $derived(text === undefined ? undefined : library?.words.look(text));
 	const character = $derived(focus?.character);
 	const explanation = $derived(character && library?.chars.explain(character));
@@ -80,16 +92,20 @@
 		picture = undefined;
 		old?.close();
 		segments = undefined;
+		pieces = [];
 		marks = [];
+		painted = undefined;
 		message = undefined;
 		trail = new Trail();
 		return reading.signal;
 	}
 
-	function focusOf({ words }: Library, text: string, place: number): Focus {
-		const [character] = words.look(text).characters;
-		if (!character) throw new Error(`${text} has no Chinese character`);
-		return { place, word: text, character };
+	/** The focus on the first character of the first of some words. */
+	function focusOf(library: Library, words: string[], source: Source): Focus {
+		const [first] = words;
+		const character = first && library.words.look(first).characters[0];
+		if (!character) throw new Error(`${first} has no Chinese character`);
+		return { source, words, current: 0, character };
 	}
 
 	async function readPicture(taken: ImageBitmap): Promise<void> {
@@ -99,11 +115,12 @@
 			const [loaded] = await Promise.all([loading, recognizer.ready]);
 			if (signal.aborted) return;
 			message = 'Reading';
-			const pieces = await recognizer.read(taken);
+			const read = await recognizer.read(taken);
 			if (signal.aborted) return;
-			marks = marksOf(pieces, (text) => loaded.words.split(text));
+			pieces = read;
+			marks = marksOf(read, (text) => loaded.words.split(text));
 			const [first] = marks;
-			if (first) trail = new Trail([focusOf(loaded, first.text, 0)]);
+			if (first) trail = new Trail([focusOf(loaded, [first.text], { place: 0 })]);
 			message = first ? undefined : 'No Chinese text found';
 		} catch (error) {
 			if (!signal.aborted) message = String(error);
@@ -120,8 +137,8 @@
 			const place = placeOfChange(before, segments);
 			const word = place === undefined ? undefined : textsOf(segments)[place];
 			if (place === undefined || !word) trail = new Trail();
-			else if (focus?.place === place && focus.word === word) trail = new Trail([focus]);
-			else trail = new Trail([focusOf(loaded, word, place)]);
+			else if (focus?.source.place === place && focus.words[0] === word) trail = new Trail([focus]);
+			else trail = new Trail([focusOf(loaded, [word], { place })]);
 		} catch (error) {
 			if (!signal.aborted) message = String(error);
 		}
@@ -133,18 +150,27 @@
 
 	/** Looks at something else. Looking at the same again changes nothing, so no shutter moves. */
 	function look(next: Focus): void {
-		if (focus?.place === next.place && isSameCharacter(focus.character, next.character)) return;
+		const { source, current, character } = focus ?? {};
+		const inPlace = source?.place === next.source.place && source?.line === next.source.line;
+		if (inPlace && current === next.current && character && isSameCharacter(character, next.character)) return;
 		trail = trail.walk(next);
 	}
 
 	function chooseWord(place: number): void {
 		const text = picture ? marks[place]?.text : textsOf(segments ?? [])[place];
 		if (!library || !text) throw new Error(`There is no word ${place}`);
-		look(focusOf(library, text, place));
+		look(focusOf(library, [text], { place }));
 	}
 
-	function chooseCharacter(chosen: Character): void {
-		if (focus) look({ ...focus, character: chosen });
+	function choosePainted(text: string, line: Point[]): void {
+		painted = undefined;
+		if (!library) return;
+		const words = textsOf(library.words.split(text));
+		if (words.length > 0) look(focusOf(library, words, { line }));
+	}
+
+	function chooseCharacter(chosen: Character, current = focus?.current): void {
+		if (focus && current !== undefined) look({ ...focus, current, character: chosen });
 	}
 </script>
 
@@ -152,17 +178,21 @@
 	<div class="panes" inert={helping}>
 		<CameraPane
 			{picture}
+			{pieces}
 			{marks}
 			{segments}
 			{message}
 			loading={loadingNote}
-			focused={focus?.place}
+			focused={focus?.source.place}
+			line={focus?.source.line}
 			onpicture={readPicture}
 			ontext={readText}
 			onclear={clear}
 			onword={chooseWord}
+			onpaint={(text) => (painted = text)}
+			onpainted={choosePainted}
 		/>
-		<WordPane {word} {character} oncharacter={chooseCharacter} />
+		<WordPane {words} {current} {word} {character} oncharacter={chooseCharacter} />
 		<CharacterPane
 			{character}
 			{explanation}
