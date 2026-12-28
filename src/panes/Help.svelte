@@ -84,6 +84,8 @@
 					<li>Take a picture, open one, or write a text.</li>
 					<li>Tap a word, or paint over characters with one finger to select them all.</li>
 					<li>Pinch to zoom, and drag with two fingers to move.</li>
+					<li>In a text, tap to edit it, and drag over characters to select them.</li>
+					<li>Tap T on a picture to open its text and correct what was misread.</li>
 					<li>Pick a character of the selection, and tap its parts to walk on.</li>
 					<li>Open the examples of a word, and tap a word in them to look it up.</li>
 					<li>Swipe right over the word or the character to go back, and left to go forward.</li>
@@ -93,7 +95,7 @@
 					<b class="both">both</b> or <b class="neither">neither</b>.
 				</p>
 				<p>
-					Under a sentence you paint over, and under the examples of a word, are its parts: the subject (subj),
+					Under a sentence you write or drag over, and under the examples of a word, are its parts: the subject (subj),
 					predicate (pred) and object (obj), what modifies a noun (attr) or a verb (adv), and the complement (comp). A
 					pivot is the object of one verb and the subject of the next. The parts are found by rules, which leave out
 					what they do not settle and are sometimes wrong.

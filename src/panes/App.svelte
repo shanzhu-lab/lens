@@ -12,12 +12,12 @@
 	import CharacterPane from './CharacterPane.svelte';
 	import Frame from './Frame.svelte';
 	import Help from './Help.svelte';
-	import { marksOf, type Mark } from './marks';
+	import { linesOf, marksOf, type Mark } from './marks';
 	import { paintSample } from './sample';
 	import { Trail } from './trail';
 	import type { Point } from './view';
 	import WordPane from './WordPane.svelte';
-	import { placeOfChange } from './writing';
+	import { placeOfChange, sentenceAt, textIn, wordAt, type Run } from './writing';
 
 	interface Library {
 		words: Words;
@@ -25,14 +25,17 @@
 		grammar: Grammar;
 	}
 
-	/**
-	 * Where the selected words are: at a place among the words of the text, under a line painted over the picture,
-	 * or in an example of the dictionary.
-	 */
-	type Source =
-		| { place: number; line?: never; example?: never }
-		| { place?: never; line: Point[]; example?: never }
-		| { place?: never; line?: never; example: string };
+	/** Where the selected words are, which is one of these. */
+	interface Source {
+		/** The place of a word among those of the picture. */
+		place?: number;
+		/** The line painted over the picture. */
+		line?: Point[];
+		/** The characters of the written text. */
+		run?: Run;
+		/** The example of the dictionary. */
+		example?: string;
+	}
 
 	/** What is looked at: the selected words, the current one of them, and a character, which need not be one of it. */
 	interface Focus {
@@ -54,7 +57,9 @@
 	let pieces = $state.raw<Piece[]>([]);
 	let marks = $state.raw<Mark[]>([]);
 	let painted = $state<string>();
-	let segments = $state.raw<Segment[]>();
+	let written = $state('');
+	let writing = $state(false);
+	let copied = false;
 	let message = $state<string>();
 	let percent = $state(0);
 	let ready = $state(false);
@@ -115,7 +120,8 @@
 		const old = picture;
 		picture = undefined;
 		old?.close();
-		segments = undefined;
+		writing = false;
+		copied = false;
 		pieces = [];
 		marks = [];
 		painted = undefined;
@@ -161,21 +167,56 @@
 		}
 	}
 
-	async function readText(text: string): Promise<void> {
+	/**
+	 * Shows the text to write in, which is that of the picture if there is one with text.
+	 * It keeps what was changed in it, until another picture is opened or all of it is deleted.
+	 */
+	function openText(): void {
+		if (tutorial || pieces.length === 0) clear();
+		else if (!copied || written === '') written = linesOf(pieces);
+		copied = picture !== undefined;
+		message = undefined;
+		writing = true;
+		if (!focus) void selectSentence(0);
+	}
+
+	/** Goes from the text to the picture it is of, or else to the live image. */
+	function leave(): void {
+		if (writing && picture) {
+			writing = false;
+			painted = undefined;
+		} else {
+			clear();
+		}
+	}
+
+	function changeText(text: string): void {
+		const place = placeOfChange(written, text);
+		written = text;
+		void selectSentence(place);
+	}
+
+	/** Selects the sentence at a place of the written text and explains the word there, once the dictionaries are loaded. */
+	async function selectSentence(place: number): Promise<void> {
 		const { signal } = reading;
 		try {
 			const loaded = await loading;
 			if (signal.aborted) return;
-			const before = (segments ?? []).map((segment) => segment.text).join('');
-			segments = loaded.words.split(text);
-			const place = placeOfChange(before, segments);
-			const word = place === undefined ? undefined : textsOf(segments)[place];
-			if (place === undefined || !word) trail = new Trail();
-			else if (focus?.source.place === place && focus.words[0] === word) trail = new Trail([focus]);
-			else trail = new Trail([focusOf(loaded, [word], { place })]);
+			const run = sentenceAt(written, place);
+			trail = new Trail(run ? [focusIn(loaded, run, place)] : []);
 		} catch (error) {
 			if (!signal.aborted) message = String(error);
 		}
+	}
+
+	/** The focus on a word of a sentence in the written text. It stays on the character of a word that is still the same. */
+	function focusIn(library: Library, run: Run, place: number): Focus {
+		const { segments, bands } = read(textIn(written, run));
+		const words = textsOf(segments);
+		const next = focusOf(library, words, { run }, bands, wordAt(segments, place - run.start));
+		const same =
+			focus?.source.run && focus.current === next.current && focus.words[next.current] === words[next.current];
+		return same ? { ...next, character: focus.character } : next;
 	}
 
 	function textsOf(split: Segment[]): string[] {
@@ -185,24 +226,25 @@
 	/** Looks at something else. Looking at the same again changes nothing, so no shutter moves. */
 	function look(next: Focus): void {
 		const { source, current, character } = focus ?? {};
-		const { place, line, example } = next.source;
-		const inPlace = source?.place === place && source?.line === line && source?.example === example;
+		const { place, line, run, example } = next.source;
+		const inPlace =
+			source?.place === place && source?.line === line && source?.run === run && source?.example === example;
 		if (inPlace && current === next.current && character && isSameCharacter(character, next.character)) return;
 		trail = trail.walk(next);
 	}
 
 	function chooseWord(place: number): void {
-		const text = picture ? marks[place]?.text : textsOf(segments ?? [])[place];
+		const text = marks[place]?.text;
 		if (!library || !text) throw new Error(`There is no word ${place}`);
 		look(focusOf(library, [text], { place }));
 	}
 
-	function choosePainted(text: string, line: Point[]): void {
+	function choosePainted(text: string, source: Source): void {
 		painted = undefined;
 		if (!library) return;
 		const { segments, bands } = read(text);
 		const words = textsOf(segments);
-		if (words.length > 0) look(focusOf(library, words, { line }, bands));
+		if (words.length > 0) look(focusOf(library, words, source, bands));
 	}
 
 	function chooseExample(example: string, place: number): void {
@@ -245,14 +287,16 @@
 			{tutorial}
 			{pieces}
 			{marks}
-			{segments}
+			text={writing ? written : undefined}
 			{message}
 			loading={loadingNote}
 			focused={focus?.source.place}
 			line={focus?.source.line}
+			run={focus?.source.run}
 			onpicture={(taken) => showPicture(taken, recognize)}
-			ontext={readText}
-			onclear={clear}
+			onwrite={openText}
+			ontext={changeText}
+			onleave={leave}
 			onword={chooseWord}
 			onpaint={(text) => (painted = text)}
 			onpainted={choosePainted}

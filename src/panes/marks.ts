@@ -14,6 +14,13 @@ export function legible(pieces: Piece[]): Piece[] {
 	return pieces.filter(({ confidence }) => confidence >= LEAST_CONFIDENCE);
 }
 
+/** The text of the legible pieces of a picture, each on a line of its own. */
+export function linesOf(pieces: Piece[]): string {
+	return legible(pieces)
+		.map(({ text }) => text)
+		.join('\n');
+}
+
 /** The Chinese words in the legible pieces of a picture, in reading order. */
 export function marksOf(pieces: Piece[], split: (text: string) => Segment[]): Mark[] {
 	return legible(pieces).flatMap((piece) =>

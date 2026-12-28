@@ -37,6 +37,17 @@ describe('onTrackpad', () => {
 		expect(factors).toEqual([2, 1.5, 0.5]);
 	});
 
+	it('leaves the pinches of fingers on a touchscreen out', () => {
+		const { factors, send } = follow();
+		send('touchstart', { touches: [{}, {}] });
+		send('gesturestart', { scale: 1 });
+		send('gesturechange', { scale: 2 });
+		send('touchend', { touches: [] });
+		send('gesturestart', { scale: 1 });
+		send('gesturechange', { scale: 3 });
+		expect(factors).toEqual([3]);
+	});
+
 	it('stops when it is ended', () => {
 		const { scrolls, end, send } = follow();
 		end();

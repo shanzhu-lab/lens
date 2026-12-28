@@ -4,7 +4,7 @@ import { Cedict, type Entry } from './cedict';
 import { CHINESE, Segmenter, type Segment } from './segment';
 
 export type { Entry, Example, Sense } from './cedict';
-export type { Segment } from './segment';
+export { CHINESE, type Segment } from './segment';
 
 /** An entry with the dictionary it is from and the language it explains the word in. */
 export interface Lookup extends Entry {

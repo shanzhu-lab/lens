@@ -28,13 +28,18 @@ const WHEEL_PER_FACTOR = 100;
 /**
  * Follows the gestures of a trackpad over an element, in place of what the browser does with them.
  * Safari reports a pinch by events of its own, and others as a wheel turned with the Control key.
- * On a touchscreen, Safari also reports the pinches of two fingers here.
+ * On a touchscreen, Safari reports the pinches of two fingers in the same way, and those are left out.
  * Returns what ends it.
  */
 export function onTrackpad(element: HTMLElement, { pinch, scroll }: TrackpadGestures): () => void {
 	const listeners = new AbortController();
 	const options = { signal: listeners.signal, passive: false };
 	let scale = 1;
+	let touches = 0;
+	const count = (event: TouchEvent) => (touches = event.touches.length);
+	for (const type of ['touchstart', 'touchend', 'touchcancel'] as const) {
+		element.addEventListener(type, count, { signal: listeners.signal, passive: true });
+	}
 	element.addEventListener(
 		'wheel',
 		(event) => {
@@ -56,7 +61,7 @@ export function onTrackpad(element: HTMLElement, { pinch, scroll }: TrackpadGest
 		'gesturechange',
 		(event) => {
 			event.preventDefault();
-			pinch(event, event.scale / scale);
+			if (touches === 0) pinch(event, event.scale / scale);
 			scale = event.scale;
 		},
 		options

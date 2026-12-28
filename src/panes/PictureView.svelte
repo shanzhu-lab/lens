@@ -3,7 +3,7 @@
 	import { markNear, type Mark } from './marks';
 	import { textUnder } from './paint';
 	import { whole, type Point, type View } from './view';
-	import Zoomable, { type Pen } from './Zoomable.svelte';
+	import Zoomable, { type ScaledPen } from './Zoomable.svelte';
 
 	interface Props {
 		picture: ImageBitmap;
@@ -31,7 +31,7 @@
 
 	const drawn = $derived(unfinished?.line ?? line);
 
-	const pen: Pen = {
+	const pen: ScaledPen = {
 		draw(line, scale) {
 			const text = textUnder(pieces, line, scale);
 			unfinished = { text, line };

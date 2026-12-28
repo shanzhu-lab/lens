@@ -2,7 +2,6 @@
 	import { flushSync } from 'svelte';
 	import { openPicture } from '../camera';
 	import type { Piece } from '../ocr';
-	import type { Segment } from '../words';
 	import { hole } from './Frame.svelte';
 	import Key from './Key.svelte';
 	import LiveView from './LiveView.svelte';
@@ -12,17 +11,18 @@
 	import TextView from './TextView.svelte';
 	import TutorialView from './TutorialView.svelte';
 	import type { Point } from './view';
+	import type { Run } from './writing';
 
 	interface Props {
-		/** The picture that is read, or undefined to show the live image or a text. */
+		/** The picture that is read, or undefined to show the live image. */
 		picture: ImageBitmap | undefined;
 		/** Whether the picture is the one to try in the tutorial. */
 		tutorial: boolean;
 		/** The text read in the picture. */
 		pieces: Piece[];
 		marks: Mark[];
-		/** The segments of the text that is written, or undefined if none is. */
-		segments: Segment[] | undefined;
+		/** The text to write in, which is shown in place of the picture or the live image, or undefined to show those. */
+		text: string | undefined;
 		/** What to tell the user about the picture or text, if anything. */
 		message: string | undefined;
 		/** How far loading is or why it failed, or undefined once everything is loaded. */
@@ -30,53 +30,56 @@
 		focused: number | undefined;
 		/** The line painted over the characters in the focus. */
 		line: Point[] | undefined;
+		/** The characters of the text in the focus. */
+		run: Run | undefined;
 		onpicture: (picture: ImageBitmap) => void;
+		/** Asks for the text to write in. */
+		onwrite: () => void;
 		/** Takes the text with every change of it. */
 		ontext: (text: string) => void;
-		/** Takes the picture or text away. */
-		onclear: () => void;
+		/** Goes from the text to the picture it is of, or else to the live image. */
+		onleave: () => void;
 		onword: (place: number) => void;
-		/** Takes the text under a line with every change of it, and undefined if the line is given up. */
+		/** Takes the characters a finger is dragged over with every change of them, and undefined if they are given up. */
 		onpaint: (text: string | undefined) => void;
-		/** Takes the text under a line, and the line, once it is finished. */
-		onpainted: (text: string, line: Point[]) => void;
+		/** Takes the characters a finger was dragged over, and either its line over the picture or their place in the text. */
+		onpainted: (text: string, where: { line: Point[] } | { run: Run }) => void;
 	}
 	let {
 		picture,
 		tutorial,
 		pieces,
 		marks,
-		segments,
+		text,
 		message,
 		loading,
 		focused,
 		line,
+		run,
 		onpicture,
+		onwrite,
 		ontext,
-		onclear,
+		onleave,
 		onword,
 		onpaint,
 		onpainted
 	}: Props = $props();
 
 	let liveView = $state<LiveView>();
-	let field = $state<HTMLTextAreaElement>();
+	let textView = $state<TextView>();
 	let unavailable = $state<string>();
 	let problem = $state<string>();
-	let writing = $state(false);
 
-	const live = $derived(!picture && !writing);
+	const live = $derived(!picture && text === undefined);
 	const filming = $derived(live && !unavailable);
 	const note = $derived(
-		problem ?? message ?? (segments?.length || marks.length ? undefined : loading) ?? (live ? unavailable : undefined)
+		problem ?? message ?? (run || marks.length ? undefined : loading) ?? (live ? unavailable : undefined)
 	);
 
 	async function take(shot: () => Promise<ImageBitmap>): Promise<void> {
 		problem = undefined;
 		try {
-			const taken = await shot();
-			writing = false;
-			onpicture(taken);
+			onpicture(await shot());
 		} catch (error) {
 			problem = `No picture: ${error instanceof Error ? error.message : String(error)}`;
 		}
@@ -92,46 +95,57 @@
 	function look(): void {
 		problem = undefined;
 		unavailable = undefined;
-		writing = false;
-		onclear();
+		onleave();
+	}
+
+	function change(text: string): void {
+		problem = undefined;
+		ontext(text);
 	}
 
 	function write(): void {
 		problem = undefined;
-		writing = true;
-		onclear();
+		const shown = text !== undefined;
+		if (!shown) onwrite();
 		flushSync();
-		field!.value = '';
-		field!.focus();
+		if (shown || text === '') textView!.write();
 	}
 </script>
 
 {#snippet view(picture: ImageBitmap)}
-	<PictureView {picture} {pieces} {marks} {focused} {line} still={tutorial} {onword} {onpaint} {onpainted} />
+	<PictureView
+		{picture}
+		{pieces}
+		{marks}
+		{focused}
+		{line}
+		still={tutorial}
+		{onword}
+		{onpaint}
+		onpainted={(text, line) => onpainted(text, { line })}
+	/>
 {/snippet}
 
 {#snippet status()}
-	<p class={['note', { under: writing, placed: tutorial }]} role="status">{note}</p>
+	<p class={['note', { low: text !== undefined, placed: tutorial }]} role="status">{note}</p>
 {/snippet}
 
 <section aria-label="Camera" {...hole}>
-	{#if filming}
+	{#if text !== undefined}
+		<TextView
+			bind:this={textView}
+			{text}
+			{run}
+			ontext={change}
+			{onpaint}
+			onpainted={(text, run) => onpainted(text, { run })}
+		/>
+	{:else if filming}
 		<LiveView bind:this={liveView} onproblem={(why) => (unavailable = `No camera: ${why}`)} />
 	{:else if picture && tutorial}
 		<TutorialView words={picture} status={note ? status : undefined}>{@render view(picture)}</TutorialView>
 	{:else if picture}
 		{@render view(picture)}
-	{:else if writing}
-		<div class="writing">
-			<textarea
-				bind:this={field}
-				oninput={({ currentTarget }) => ontext(currentTarget.value)}
-				rows="1"
-				lang="zh"
-				aria-label="Chinese text"
-				placeholder="中文…"></textarea>
-			<div class="words"><TextView segments={segments ?? []} {focused} {onword} /></div>
-		</div>
 	{/if}
 
 	{#if note && !tutorial}{@render status()}{/if}
@@ -152,9 +166,16 @@
 				<Key name="shoot" />
 			</button>
 		{:else}
-			<button class="main" aria-label="Use the camera" onclick={look} {@attach squish}><Key name="camera" /></button>
+			<button
+				class="main"
+				aria-label={picture && text !== undefined ? 'Back to the picture' : 'Use the camera'}
+				onclick={look}
+				{@attach squish}
+			>
+				<Key name="camera" />
+			</button>
 		{/if}
-		<button class="round" aria-label="Write a new text" onclick={write} {@attach squish}><Key name="text" /></button>
+		<button class="round" aria-label="Write a text" onclick={write} {@attach squish}><Key name="text" /></button>
 	</div>
 </section>
 
@@ -168,39 +189,6 @@
 		border-radius: 1.6rem;
 		background: var(--night);
 		overflow: hidden;
-	}
-	.writing {
-		position: absolute;
-		inset: 0;
-		display: flex;
-		flex-direction: column;
-		background: var(--surface);
-	}
-	textarea {
-		field-sizing: content;
-		flex: none;
-		width: calc(100% - 5.25rem);
-		max-height: 4rem;
-		margin: 0.85rem 0 0.25rem 0.85rem;
-		padding: 0.35rem 0.8rem;
-		border: 1.5px solid var(--line);
-		border-radius: var(--kneaded);
-		background: var(--field);
-		font-family: var(--font-hanzi);
-		font-size: 1.1rem;
-		line-height: 1.4;
-		outline: 0;
-		overflow-y: auto;
-		resize: none;
-	}
-	textarea:focus {
-		border-color: var(--accent);
-	}
-	.words {
-		flex: 1;
-		min-height: 0;
-		overflow-y: auto;
-		overscroll-behavior: contain;
 	}
 	.note {
 		position: absolute;
@@ -219,8 +207,9 @@
 		text-align: center;
 		translate: -50% 0;
 	}
-	.under {
-		top: 5.2rem;
+	.low {
+		top: auto;
+		bottom: calc(var(--low) + var(--main) + 0.5rem);
 	}
 	.placed {
 		position: static;
