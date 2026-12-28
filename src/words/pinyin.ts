@@ -1,6 +1,7 @@
 const MARKS = ['\u0304', '\u0301', '\u030c', '\u0300'];
 const NEUTRAL = 5;
 const SYLLABLE = /([a-zü]+)([1-5])/gi;
+const SPOKEN = /^[a-zü:]+[1-5]$/i;
 
 function mark(letters: string, tone: number): string {
 	if (tone === NEUTRAL) return letters;
@@ -18,4 +19,12 @@ export function withToneMarks(numbered: string): string {
 		.replace(/u:/g, 'ü')
 		.replace(/U:/g, 'Ü')
 		.replace(SYLLABLE, (_, letters: string, tone: string) => mark(letters, Number(tone)));
+}
+
+/** The syllables with a tone in pinyin as CEDICT writes it, without letters, digits and punctuation, with tone marks. */
+export function syllablesOf(numbered: string): string[] {
+	return numbered
+		.split(' ')
+		.filter((part) => SPOKEN.test(part))
+		.map(withToneMarks);
 }

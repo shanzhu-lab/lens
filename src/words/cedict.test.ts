@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Cedict } from './cedict';
-import { withToneMarks } from './pinyin';
+import { syllablesOf, withToneMarks } from './pinyin';
 
 const file = `#! schema=1
 # A header
@@ -62,5 +62,12 @@ describe('withToneMarks', () => {
 
 	it('leaves what is no syllable', () => {
 		expect(withToneMarks('K xian4 r5 xx5 ·')).toBe('K xiàn r xx ·');
+	});
+});
+
+describe('syllablesOf', () => {
+	it('takes the syllables and leaves letters, digits and punctuation', () => {
+		expect(syllablesOf('ka3 la1 O K')).toEqual(['kǎ', 'lā']);
+		expect(syllablesOf('Lu:3 · 1 1 wan2 r5')).toEqual(['Lǚ', 'wán', 'r']);
 	});
 });

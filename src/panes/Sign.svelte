@@ -39,6 +39,7 @@
 		{const color = $derived(place === current ? 'green' : 'cream')}
 		{const chosen = $derived(place === current && !!own && !!character && isSameCharacter(own, character))}
 		<button
+			class={color}
 			aria-label={letter}
 			aria-current={chosen}
 			disabled={!own}
@@ -46,6 +47,7 @@
 			{@attach squish}
 			{@attach chosen && wiggle}
 		>
+			<span lang="zh-Latn">{own?.pinyin}</span>
 			<canvas {@attach keepDrawn({ letter, color })}></canvas>
 		</button>
 	{/each}
@@ -59,24 +61,34 @@
 		flex: none;
 		justify-content: safe center;
 		gap: 0.1rem;
-		height: 2.6rem;
-		margin: -0.55rem 0 0.2rem;
+		height: 3.7rem;
+		margin: -0.7rem 0 0.1rem;
+		padding: 0.2rem 0.3rem;
 		overflow: auto hidden;
 		scrollbar-width: none;
 	}
 	button {
 		flex: 0 1 2.5rem;
-		min-width: 1.6rem;
-		height: 2.5rem;
 		filter: drop-shadow(1px 2px 1.5px rgb(15 5 35 / 0.6));
 		will-change: transform;
 	}
 	button:disabled {
 		opacity: 1;
 	}
+	span {
+		display: block;
+		min-width: 1.6rem;
+		height: 0.8rem;
+		padding-inline: 0.1rem;
+		color: var(--cream);
+		font: 700 0.75rem/0.8rem var(--font);
+	}
+	.green span {
+		color: var(--pick);
+	}
 	canvas {
 		display: block;
 		width: 100%;
-		height: 100%;
+		height: 2.5rem;
 	}
 </style>

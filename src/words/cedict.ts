@@ -1,4 +1,4 @@
-import { withToneMarks } from './pinyin';
+import { syllablesOf, withToneMarks } from './pinyin';
 
 const SCHEMA = '#! schema=1\n';
 const ENTRY = /^(\S+) (\S+) \[([^\]]*)\] \/(.*)\/$/;
@@ -21,6 +21,8 @@ export interface Entry {
 	simplified: string;
 	traditional: string;
 	pinyin: string;
+	/** The syllables of the pinyin, one for each Chinese character in nearly every entry. */
+	syllables: string[];
 	senses: Sense[];
 }
 
@@ -108,6 +110,12 @@ export class Cedict {
 		const match = ENTRY.exec(line);
 		if (!match) throw new Error(`The dictionary has a broken entry: ${line}`);
 		const [, traditional, simplified, pinyin, senses] = match as unknown as [string, string, string, string, string];
-		return { simplified, traditional, pinyin: withToneMarks(pinyin), senses: senses.split('/').map(senseOf) };
+		return {
+			simplified,
+			traditional,
+			pinyin: withToneMarks(pinyin),
+			syllables: syllablesOf(pinyin),
+			senses: senses.split('/').map(senseOf)
+		};
 	}
 }

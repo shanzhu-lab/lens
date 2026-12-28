@@ -33,8 +33,12 @@ describe.skipIf(!existsSync(new URL('../static/data', import.meta.url)))('the da
 	});
 
 	it('give both forms of the characters of a word', () => {
-		expect(words.look('營業時間').characters[0]).toEqual({ simplified: '营', traditional: '營' });
-		expect(words.look('後').characters).toEqual([{ simplified: '后', traditional: '後' }]);
+		expect(words.look('營業時間').characters[0]).toEqual({
+			simplified: '营',
+			traditional: '營',
+			pinyin: 'yíng'
+		});
+		expect(words.look('後').characters).toEqual([{ simplified: '后', traditional: '後', pinyin: 'hòu' }]);
 		expect(words.look('卡拉OK').characters.map(({ simplified }) => simplified)).toEqual(['卡', '拉']);
 	});
 

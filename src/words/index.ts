@@ -19,10 +19,15 @@ export interface Headword {
 	lookups: Lookup[];
 }
 
+/** A character of a word with its pinyin in the first entry, or undefined if no entry gives one for each character. */
+export interface SpokenCharacter extends Character {
+	pinyin: string | undefined;
+}
+
 /** A word with its Chinese characters in both forms and what the dictionaries say of it. */
 export interface Word {
 	text: string;
-	characters: Character[];
+	characters: SpokenCharacter[];
 	headwords: Headword[];
 }
 
@@ -78,6 +83,12 @@ export class Words {
 		const characters = simplified
 			.map((character, index) => ({ simplified: character, traditional: traditional[index]! }))
 			.filter(({ simplified: character }) => CHINESE.test(character));
-		return { text, characters, headwords };
+		const syllables = first?.lookups[0]?.syllables ?? [];
+		const spoken = syllables.length === characters.length ? syllables : [];
+		return {
+			text,
+			characters: characters.map((character, index) => ({ ...character, pinyin: spoken[index] })),
+			headwords
+		};
 	}
 }
