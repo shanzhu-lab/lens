@@ -76,7 +76,8 @@
 			<header><h1>Shanzhu Lens</h1></header>
 			<div class="content">
 				<p>
-					Shanzhu Lens explains the Chinese characters around you. Point it at a sign, a menu or a page, and tap a word.
+					Shanzhu Lens explains the Chinese characters around you. Its purpose is not to translate, but to help you
+					learn to read. Point it at a sign, a menu or a page, and tap a word, or drag to select entire sentences.
 				</p>
 				<ul>
 					<li>Take a picture, open one, or write a text.</li>
