@@ -17,7 +17,7 @@
 
 ## Usage
 
-Open [shanzhu.de/lens](https://shanzhu.de/lens/) in the browser of the phone and add it to the Home Screen. It is developed for Safari on the iPhone. The first start asks before it downloads the models and dictionaries, about 46 MB. They are then stored on the phone, and later starts read them from there.
+Open [shanzhu.de/lens](https://shanzhu.de/lens/) in the browser of the phone and add it to the Home Screen. It is developed for Safari on the iPhone. The first start asks before it downloads the models and dictionaries, about 46 MB, and opens once they are loaded. They are then stored on the phone, and later starts read them from there.
 
 It is built from these datasets:
 

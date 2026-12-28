@@ -1,7 +1,9 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { download } from 'virtual:lens-size';
 	import App from './App.svelte';
 	import { keepDrawn } from './dough';
+	import { Kit } from './kit.svelte';
 	import { squish } from './squish';
 
 	interface Props {
@@ -10,13 +12,22 @@
 	}
 	let { stored }: Props = $props();
 
-	let accepted = $state(false);
+	let kit = $state.raw<Kit>();
 	const megabytes = Math.ceil(download / 1e6);
+
+	onMount(() => {
+		if (stored) load();
+		return () => kit?.close();
+	});
+
+	function load(): void {
+		kit = new Kit();
+	}
 </script>
 
-{#if stored || accepted}
-	<App />
-{:else}
+{#if kit && (stored || !kit.note)}
+	<App {kit} />
+{:else if !stored}
 	<main>
 		<article>
 			<canvas {@attach keepDrawn({ patty: 'cream' })} aria-hidden="true"></canvas>
@@ -25,10 +36,14 @@
 				Shanzhu Lens reads Chinese text on your device, so your pictures never leave it. For this it downloads its
 				models and dictionaries once, about {megabytes} MB, and stores them on this device.
 			</p>
-			<button onclick={() => (accepted = true)} {@attach squish}>
-				<canvas {@attach keepDrawn({ patty: 'green' })} aria-hidden="true"></canvas>
-				Download {megabytes} MB
-			</button>
+			{#if kit}
+				<p class="note" role="status">{kit.note}</p>
+			{:else}
+				<button onclick={load} {@attach squish}>
+					<canvas {@attach keepDrawn({ patty: 'green' })} aria-hidden="true"></canvas>
+					Download {megabytes} MB
+				</button>
+			{/if}
 		</article>
 	</main>
 {/if}
@@ -67,11 +82,18 @@
 	p {
 		margin: 0.8rem 0 1.2rem;
 	}
+	.note,
+	button {
+		padding: 0.95rem 1.7rem;
+		font-weight: 700;
+	}
+	.note {
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
 	button {
 		position: relative;
 		isolation: isolate;
-		padding: 0.95rem 1.7rem;
 		color: var(--pick-ink);
-		font-weight: 700;
 	}
 </style>

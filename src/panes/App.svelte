@@ -1,17 +1,13 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { isSameCharacter, type Character } from '../character';
-	import { Chars } from '../chars';
-	import { Grammar } from '../grammar';
-	import { followLoading } from '../load';
-	import { Recognizer, type Piece } from '../ocr';
-	import { storeForOffline } from '../offline';
-	import { Words, type Segment } from '../words';
+	import type { Piece } from '../ocr';
+	import type { Segment } from '../words';
 	import { bandsOf, type Band, type Sentence } from './bands';
 	import CameraPane from './CameraPane.svelte';
 	import CharacterPane from './CharacterPane.svelte';
 	import Frame from './Frame.svelte';
 	import Help from './Help.svelte';
+	import type { Kit, Library } from './kit.svelte';
 	import { linesOf, marksOf, type Mark } from './marks';
 	import { paintSample } from './sample';
 	import { Trail } from './trail';
@@ -19,11 +15,10 @@
 	import WordPane from './WordPane.svelte';
 	import { placeOfChange, sentenceAt, textIn, wordAt, type Run } from './writing';
 
-	interface Library {
-		words: Words;
-		chars: Chars;
-		grammar: Grammar;
+	interface Props {
+		kit: Kit;
 	}
+	let { kit }: Props = $props();
 
 	/** Where the selected words are, which is one of these. */
 	interface Source {
@@ -47,10 +42,6 @@
 		character: Character;
 	}
 
-	const recognizer = new Recognizer();
-	const loading = loadLibrary();
-
-	let library = $state.raw<Library>();
 	let trail = $state.raw(new Trail<Focus>());
 	let picture = $state.raw<ImageBitmap>();
 	let sample = $state.raw<ImageBitmap>();
@@ -61,15 +52,11 @@
 	let writing = $state(false);
 	let copied = false;
 	let message = $state<string>();
-	let percent = $state(0);
-	let ready = $state(false);
-	let failure = $state<string>();
 	let helping = $state(false);
 	let reading = new AbortController();
 
+	const library = $derived(kit.library);
 	const tutorial = $derived(picture !== undefined && picture === sample);
-	const progress = $derived(percent < 100 ? `Loading ${percent}%` : 'Starting');
-	const loadingNote = $derived(failure ?? (ready ? undefined : progress));
 	const focus = $derived(trail.current);
 	const unfinished = $derived(textsOf(painted ? (library?.words.split(painted) ?? []) : []));
 	const painting = $derived(unfinished.length > 0);
@@ -83,29 +70,6 @@
 	const explanation = $derived(character && library?.chars.explain(character));
 
 	void openTutorial();
-
-	onMount(() => {
-		followLoading((share) => (percent = Math.floor(100 * share)));
-		void start();
-		return () => recognizer.close();
-	});
-
-	async function loadLibrary(): Promise<Library> {
-		const [words, chars, grammar] = await Promise.all([Words.load(), Chars.load(), Grammar.load()]);
-		library = { words, chars, grammar };
-		return library;
-	}
-
-	async function start(): Promise<void> {
-		try {
-			await Promise.all([loading, recognizer.ready]);
-			ready = true;
-		} catch (error) {
-			failure = String(error);
-			return;
-		}
-		await storeForOffline();
-	}
 
 	/** Shows the words to try, so that the camera stays off until it is asked for. */
 	async function openTutorial(): Promise<void> {
@@ -139,10 +103,10 @@
 	}
 
 	async function recognize(taken: ImageBitmap, signal: AbortSignal): Promise<Piece[]> {
-		await recognizer.ready;
+		await kit.recognizer.ready;
 		if (signal.aborted) return [];
 		message = 'Reading';
-		return recognizer.read(taken);
+		return kit.recognizer.read(taken);
 	}
 
 	/** Shows a picture and the words in it, once its text is read. */
@@ -156,7 +120,7 @@
 			const read = await reader(taken, signal);
 			if (signal.aborted) return;
 			pieces = read;
-			const loaded = await loading;
+			const loaded = await kit.loading;
 			if (signal.aborted) return;
 			marks = marksOf(read, (text) => loaded.words.split(text));
 			const [first] = marks;
@@ -200,7 +164,7 @@
 	async function selectSentence(place: number): Promise<void> {
 		const { signal } = reading;
 		try {
-			const loaded = await loading;
+			const loaded = await kit.loading;
 			if (signal.aborted) return;
 			const run = sentenceAt(written, place);
 			trail = new Trail(run ? [focusIn(loaded, run, place)] : []);
@@ -289,7 +253,7 @@
 			{marks}
 			text={writing ? written : undefined}
 			{message}
-			loading={loadingNote}
+			loading={kit.note}
 			focused={focus?.source.place}
 			line={focus?.source.line}
 			run={focus?.source.run}
