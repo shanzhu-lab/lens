@@ -179,7 +179,8 @@
 	main {
 		--gutter: 0.875rem;
 		--side: 0.75rem;
-		--top: max(var(--side), env(safe-area-inset-top) - 0.4rem);
+		--rim: max(var(--side), env(safe-area-inset-top) - 0.4rem) max(var(--side), env(safe-area-inset-right))
+			max(var(--side), env(safe-area-inset-bottom) - 1.25rem) max(var(--side), env(safe-area-inset-left));
 		position: relative;
 		display: grid;
 		grid-auto-flow: row;
@@ -187,8 +188,7 @@
 		grid-auto-columns: minmax(0, 1fr);
 		gap: var(--gutter);
 		height: 100dvh;
-		padding: var(--top) max(var(--side), env(safe-area-inset-right))
-			max(var(--side), env(safe-area-inset-bottom) - 1.25rem) max(var(--side), env(safe-area-inset-left));
+		padding: var(--rim);
 		background: var(--dough);
 	}
 	.panes {

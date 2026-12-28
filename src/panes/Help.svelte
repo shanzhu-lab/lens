@@ -12,6 +12,7 @@
 	} from '../credits';
 	import cross from './art/close.webp';
 	import questionMark from './art/help.webp';
+	import Frame, { hole } from './Frame.svelte';
 	import { squish } from './squish';
 
 	interface Props {
@@ -69,71 +70,74 @@
 </button>
 
 {#if open}
-	<article aria-label="Help and credits">
-		<header><h1>Shanzhu Lens</h1></header>
-		<div class="content">
-			<p>
-				Shanzhu Lens explains the Chinese characters around you. Point it at a sign, a menu or a page, and tap a word.
-			</p>
-			<ul>
-				<li>Take a picture, open one, or write a text.</li>
-				<li>Pinch to zoom, drag to move, and tap a word.</li>
-				<li>Pick a character of the word, and tap its parts to walk on.</li>
-				<li>Swipe right over the character to go back, and left to go forward.</li>
-			</ul>
-			<p>
-				A part gives its character the <b class="meaning">meaning</b>, the <b class="sound">sound</b>,
-				<b class="both">both</b> or <b class="neither">neither</b>.
-			</p>
-			<p class="privacy">
-				<strong>
-					Your pictures and texts are never uploaded and never stored. Text is recognized on your device.
-				</strong>
-			</p>
-
-			<section class="install">
-				<h2>Install</h2>
-				<p>Put Shanzhu Lens on your Home Screen to open it like an app, full screen and without a connection.</p>
+	<div class="cover">
+		<article aria-label="Help and credits" {...hole}>
+			<header><h1>Shanzhu Lens</h1></header>
+			<div class="content">
+				<p>
+					Shanzhu Lens explains the Chinese characters around you. Point it at a sign, a menu or a page, and tap a word.
+				</p>
 				<ul>
-					<li>
-						<b>iPhone and iPad</b>: in Safari, tap Share, then <b>Add to Home Screen</b>. Share may be behind the
-						<b>⋯</b> button, and Add to Home Screen behind <b>View More</b>.
-					</li>
-					<li><b>Android</b>: in Chrome, tap <b>⋮</b>, then <b>Add to Home screen</b> or <b>Install app</b>.</li>
+					<li>Take a picture, open one, or write a text.</li>
+					<li>Pinch to zoom, drag to move, and tap a word.</li>
+					<li>Pick a character of the word, and tap its parts to walk on.</li>
+					<li>Swipe right over the character to go back, and left to go forward.</li>
 				</ul>
-				<p>Then open it from there once with a connection and let it load. After that it works without one.</p>
-			</section>
+				<p>
+					A part gives its character the <b class="meaning">meaning</b>, the <b class="sound">sound</b>,
+					<b class="both">both</b> or <b class="neither">neither</b>.
+				</p>
+				<p class="privacy">
+					<strong>
+						Your pictures and texts are never uploaded and never stored. Text is recognized on your device.
+					</strong>
+				</p>
 
-			<h2>Data and Acknowledgements</h2>
-			<ul>
-				{#each data as dataset (dataset.title)}{@render credit(dataset)}{/each}
-			</ul>
-			<p>
-				The source code of Shanzhu Lens is at {@render link(sourceCode, 'github.com/shanzhu-lab/lens')}, and the public
-				projects of Shanzhu are at {@render link(organization, 'github.com/shanzhu-lab')}.
-			</p>
-			<h2>Models</h2>
-			<ul>
-				{#each models as model (model.title)}{@render credit(model)}{/each}
-			</ul>
-			<h2>Licenses</h2>
-			{#each licenses as license (license)}{@render text(license, () => loadLicense(license))}{/each}
-			<h2>Software</h2>
-			{#await loadSoftware() then packages}
-				{#each packages as { name, version, license, text: terms } (name)}
-					{@render text(`${name} ${version}, ${license}`, () => Promise.resolve(terms))}
-				{/each}
-			{:catch error}
-				<p>{String(error)}</p>
-			{/await}
-			<h2>FAQ</h2>
-			<details>
-				<summary><span>Why does the page look like modeling clay?</span></summary>
-				<p>Why not?</p>
-			</details>
-			<p>{@render link(impressum, 'Impressum')}</p>
-		</div>
-	</article>
+				<section class="install">
+					<h2>Install</h2>
+					<p>Put Shanzhu Lens on your Home Screen to open it like an app, full screen and without a connection.</p>
+					<ul>
+						<li>
+							<b>iPhone and iPad</b>: in Safari, tap Share, then <b>Add to Home Screen</b>. Share may be behind the
+							<b>⋯</b> button, and Add to Home Screen behind <b>View More</b>.
+						</li>
+						<li><b>Android</b>: in Chrome, tap <b>⋮</b>, then <b>Add to Home screen</b> or <b>Install app</b>.</li>
+					</ul>
+					<p>Then open it from there once with a connection and let it load. After that it works without one.</p>
+				</section>
+
+				<h2>Data and Acknowledgements</h2>
+				<ul>
+					{#each data as dataset (dataset.title)}{@render credit(dataset)}{/each}
+				</ul>
+				<p>
+					The source code of Shanzhu Lens is at {@render link(sourceCode, 'github.com/shanzhu-lab/lens')}, and the
+					public projects of Shanzhu are at {@render link(organization, 'github.com/shanzhu-lab')}.
+				</p>
+				<h2>Models</h2>
+				<ul>
+					{#each models as model (model.title)}{@render credit(model)}{/each}
+				</ul>
+				<h2>Licenses</h2>
+				{#each licenses as license (license)}{@render text(license, () => loadLicense(license))}{/each}
+				<h2>Software</h2>
+				{#await loadSoftware() then packages}
+					{#each packages as { name, version, license, text: terms } (name)}
+						{@render text(`${name} ${version}, ${license}`, () => Promise.resolve(terms))}
+					{/each}
+				{:catch error}
+					<p>{String(error)}</p>
+				{/await}
+				<h2>FAQ</h2>
+				<details>
+					<summary><span>Why does the page look like modeling clay?</span></summary>
+					<p>Why not?</p>
+				</details>
+				<p>{@render link(impressum, 'Impressum')}</p>
+			</div>
+		</article>
+		<Frame />
+	</div>
 {/if}
 
 <style>
@@ -155,27 +159,33 @@
 	img:not([hidden]) {
 		display: block;
 	}
-	article {
+	.cover {
 		position: absolute;
 		z-index: 3;
 		inset: 0;
+		padding: var(--rim);
+		background: var(--dough);
+	}
+	article {
 		display: flex;
 		flex-direction: column;
+		height: 100%;
+		border-radius: 1.6rem;
 		background: var(--surface);
+		overflow: hidden;
 	}
 	header {
 		display: flex;
 		flex: none;
 		align-items: center;
-		height: calc(var(--top) + 4.45rem);
-		padding: var(--top) calc(1rem + env(safe-area-inset-right)) 0 calc(1rem + env(safe-area-inset-left));
+		height: 4.45rem;
+		padding: 0 var(--goods-inline);
 		border-bottom: 1.5px solid var(--line);
 	}
 	.content {
 		flex: 1;
 		min-height: 0;
-		padding: 0.6rem calc(1rem + env(safe-area-inset-right)) calc(1rem + env(safe-area-inset-bottom))
-			calc(1rem + env(safe-area-inset-left));
+		padding: 0.6rem var(--goods-inline) 1rem;
 		overflow-y: auto;
 		overscroll-behavior: contain;
 	}
