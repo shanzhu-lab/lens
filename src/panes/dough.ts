@@ -7,10 +7,9 @@ export interface Rect {
 }
 
 /**
- * What is made of dough: a slab with holes cut out of it, a ball with a picture of cream dough pressed on, a letter,
- * or a flattened piece with round corners.
+ * What is made of dough: a slab with holes cut out of it, a letter, or a flattened piece with round corners.
  */
-type Shape = { holes: Rect[] } | { icon: string } | { letter: string; color: LetterColor } | { patty: PattyColor };
+type Shape = { holes: Rect[] } | { letter: string; color: LetterColor } | { patty: PattyColor };
 
 /** The dough of a letter. */
 type LetterColor = keyof typeof LETTER_COLORS;
@@ -20,13 +19,11 @@ type PattyColor = keyof typeof PATTY_COLORS;
 
 const HOLES = 4;
 const ROUNDING = 26;
-const ICON = { grid: 24, share: 0.5, line: 2.7 };
-const ICON_COLOR = [0.88, 0.78, 0.6] as const;
 const LETTER = { share: 0.86, line: 0.012, weight: 600 };
 const LETTER_COLORS = { cream: [0.6, 0.52, 0.39], green: [0.25, 0.37, 0.07] } as const;
 const PATTY_COLORS = { cream: [0.65, 0.585, 0.42], green: [0.33, 0.47, 0.085] } as const;
 const PATTY = { edge: 4, rounding: 44, reach: 24 };
-const KINDS = { slab: 0, ball: 1, letter: 2, patty: 3 };
+const KINDS = { slab: 0, letter: 1, patty: 2 };
 
 const vertexSource = `#version 300 es
 void main() {
@@ -80,9 +77,9 @@ float slab(vec2 p) {
 }
 
 float pressed(vec2 p) {
-	float sum = 0.0, spread = kind == LETTER ? 0.4 : 0.55;
+	float sum = 0.0;
 	for (int x = -2; x <= 2; x++)
-		for (int y = -2; y <= 2; y++) sum += texture(picture, (p + spread * vec2(x, y)) / size).r;
+		for (int y = -2; y <= 2; y++) sum += texture(picture, (p + 0.4 * vec2(x, y)) / size).r;
 	return sum / 25.0;
 }
 
@@ -94,7 +91,7 @@ float depth(vec2 p) {
 		return -fromBox(p + 2.2 * uneven, box, min(${PATTY.rounding}.0, 0.42 * min(box.z, box.w)));
 	}
 	p += 1.5 * vec2(noise(p / 31.0), noise(p / 31.0 + 40.0)) + 0.5 * vec2(noise(p / 11.0 + 9.0), noise(p / 11.0 + 70.0));
-	return kind == SLAB ? slab(p) : 0.5 * size.x - 1.5 - length(p - 0.5 * size);
+	return slab(p);
 }
 
 float height(vec2 p) {
@@ -107,11 +104,10 @@ float height(vec2 p) {
 		float hands = 3.0 * noise(p / 71.0) + 0.7 * noise(p / 27.0 + 5.0);
 		return 0.62 * reach * sqrt(1.0 - edge * edge) + hands * smoothstep(0.0, reach, inside) + 0.4 * skin;
 	}
-	float reach = kind == SLAB ? 10.0 : 0.36 * size.x;
-	float slope = 1.0 - clamp(inside / reach, 0.0, 1.0);
-	float body = (kind == SLAB ? 8.0 : 0.19 * size.x) * sqrt(1.0 - slope * slope);
-	float kneaded = kind == SLAB ? 1.5 * noise(p / 52.0) + 0.55 * noise(p / 19.0 + 5.0) : 0.35 * noise(p / 13.0);
-	return body + kneaded * smoothstep(0.0, 9.0, inside) + skin + (kind == SLAB ? 0.0 : 2.1 * smoothstep(0.1, 0.9, pressed(p)));
+	float slope = 1.0 - clamp(inside / 10.0, 0.0, 1.0);
+	float body = 8.0 * sqrt(1.0 - slope * slope);
+	float kneaded = 1.5 * noise(p / 52.0) + 0.55 * noise(p / 19.0 + 5.0);
+	return body + kneaded * smoothstep(0.0, 9.0, inside) + skin;
 }
 
 void main() {
@@ -123,8 +119,7 @@ void main() {
 		height(p - vec2(0, e)) - height(p + vec2(0, e)),
 		2.0 * e
 	));
-	float shape = kind == SLAB ? 0.0 : kind == LETTER || kind == PATTY ? 1.0 : smoothstep(0.35, 0.6, pressed(p));
-	vec3 dough = mix(GRAPE, pressedColor, shape);
+	vec3 dough = kind == SLAB ? GRAPE : pressedColor;
 	float sun = max(dot(normal, LIGHT), 0.0);
 	float sky = 0.5 - 0.5 * normal.y;
 	float hollow = mix(0.55, 1.0, smoothstep(0.0, kind == SLAB ? 6.0 : kind == LETTER ? 1.5 : 7.0, inside));
@@ -191,15 +186,6 @@ function drawPicture(
 	return canvas;
 }
 
-function drawIcon(context: CanvasRenderingContext2D, path: string): void {
-	const { width, height } = context.canvas;
-	const scale = (width * ICON.share) / ICON.grid;
-	context.translate((width - ICON.grid * scale) / 2, (height - ICON.grid * scale) / 2);
-	context.scale(scale, scale);
-	context.lineWidth = ICON.line;
-	context.stroke(new Path2D(path));
-}
-
 function drawLetter(context: CanvasRenderingContext2D, letter: string, family: string): void {
 	const { width, height } = context.canvas;
 	const size = Math.min(height * LETTER.share, width);
@@ -214,7 +200,6 @@ function drawLetter(context: CanvasRenderingContext2D, letter: string, family: s
 
 function kindOf(shape: Shape): number {
 	if ('holes' in shape) return KINDS.slab;
-	if ('icon' in shape) return KINDS.ball;
 	return 'letter' in shape ? KINDS.letter : KINDS.patty;
 }
 
@@ -240,11 +225,10 @@ export function drawDough(canvas: HTMLCanvasElement, shape: Shape): void {
 	if ('patty' in shape) {
 		gl.uniform3fv(uniform('pressedColor'), PATTY_COLORS[shape.patty]);
 	} else if (!('holes' in shape)) {
-		const picture = drawPicture(width, height, (context) => {
-			if ('icon' in shape) drawIcon(context, shape.icon);
-			else drawLetter(context, shape.letter, getComputedStyle(canvas).fontFamily);
-		});
-		gl.uniform3fv(uniform('pressedColor'), 'icon' in shape ? ICON_COLOR : LETTER_COLORS[shape.color]);
+		const picture = drawPicture(width, height, (context) =>
+			drawLetter(context, shape.letter, getComputedStyle(canvas).fontFamily)
+		);
+		gl.uniform3fv(uniform('pressedColor'), LETTER_COLORS[shape.color]);
 		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
 	} else {
 		gl.uniform4fv(
