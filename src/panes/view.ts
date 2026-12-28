@@ -56,11 +56,6 @@ export function whole(picture: Size): View {
 	return { x: picture.width / 2, y: picture.height / 2, zoom: 1 };
 }
 
-/** How much larger than when it just fits a picture is when it fills the pane. */
-export function fill(picture: Size, pane: Size): number {
-	return Math.max(pane.width / picture.width, pane.height / picture.height) / scaleOf(1, picture, pane);
-}
-
 /** The part of the picture a view shows, in the pixels of the picture. */
 export function shown(view: View, picture: Size, pane: Size): Area {
 	const scale = scaleOf(view.zoom, picture, pane);

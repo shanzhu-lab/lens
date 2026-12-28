@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { enlarge, fill, move, place, shown, whole } from './view';
+import { enlarge, move, place, shown, whole } from './view';
 
 const picture = { width: 1000, height: 500 };
 const pane = { width: 400, height: 400 };
@@ -36,7 +36,7 @@ describe('a view', () => {
 	it('shows the middle of a picture that fills the pane', () => {
 		const phone = { width: 400, height: 300 };
 		const upright = { width: 2160, height: 3840 };
-		const view = { ...whole(upright), zoom: fill(upright, phone) };
+		const view = { ...whole(upright), zoom: 400 / 2160 / (300 / 3840) };
 		expect(shown(view, upright, phone)).toEqual({
 			x: 0,
 			y: 1110,
@@ -48,7 +48,6 @@ describe('a view', () => {
 
 	it('shows no more than the picture', () => {
 		expect(shown(whole(picture), picture, pane)).toEqual({ x: 0, y: 0, ...picture });
-		expect(fill(picture, { width: 200, height: 100 })).toBe(1);
 	});
 
 	it('does not leave the picture', () => {

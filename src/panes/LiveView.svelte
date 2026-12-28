@@ -1,11 +1,12 @@
 <!--
 	@component
 	The live image. The camera is on from when this is mounted until it is destroyed.
+	It starts with the whole image in view.
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { Camera } from '../camera';
-	import { fill, shown, whole, type Size, type View } from './view';
+	import { shown, whole, type Size, type View } from './view';
 	import Zoomable from './Zoomable.svelte';
 
 	interface Props {
@@ -14,14 +15,11 @@
 	}
 	let { onproblem }: Props = $props();
 
-	const ZOOM = 'lens-live-zoom';
-
 	let video: HTMLVideoElement;
 	let camera = $state.raw<Camera>();
-	let chosen = Number(localStorage.getItem(ZOOM)) || undefined;
 	let size = $state.raw<Size>({ width: 1, height: 1 });
 	let pane = $state.raw<Size>({ width: 1, height: 1 });
-	let view = $derived<View>({ ...whole(size), zoom: chosen ?? fill(size, pane) });
+	let view = $derived<View>(whole(size));
 
 	onMount(() => {
 		const using = new AbortController();
@@ -42,14 +40,6 @@
 		if (camera) size = camera.resolution;
 	}
 
-	function look(next: View): void {
-		if (next.zoom !== view.zoom) {
-			chosen = next.zoom;
-			localStorage.setItem(ZOOM, String(chosen));
-		}
-		view = next;
-	}
-
 	/** Whether there is a live image to take a picture of. */
 	export function isOpen(): boolean {
 		return camera !== undefined;
@@ -62,7 +52,7 @@
 	}
 </script>
 
-<Zoomable {size} {view} bind:pane onview={look}>
+<Zoomable {size} {view} bind:pane onview={(next) => (view = next)}>
 	{#snippet children({ scale, left, top })}
 		<video
 			bind:this={video}
