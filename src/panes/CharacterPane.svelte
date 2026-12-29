@@ -1,3 +1,9 @@
+<script lang="ts" module>
+	import notice from './art/notice.webp';
+
+	new Image().src = notice;
+</script>
+
 <script lang="ts">
 	import type { Character } from '../character';
 	import type { Explanation } from '../chars';
@@ -18,48 +24,50 @@
 	}
 	let { character, explanation, oncharacter, onback, onforward }: Props = $props();
 
-	const looked = $derived(character && { character, explanation });
+	const missing = $derived(character !== undefined && !explanation);
 </script>
 
 <section aria-label="Character">
-	<Shutter show={looked} painted={zhu} {onback} {onforward}>
-		{#snippet children({ character, explanation })}
-			{#if explanation}
-				<article>
-					<div class="plate">
-						{#each explanation.drawings as drawing (drawing.glyph)}<Glyph {...drawing} />{/each}
-					</div>
-					<div class="facts">
-						<dl lang="de">
-							{#each explanation.readings as { pinyin, gloss }, index (index)}
-								<dt>{pinyin}</dt>
-								<dd>{gloss ?? ''}</dd>
-							{/each}
-						</dl>
-						{#if explanation.nature}<p class="nature" lang="de">{explanation.nature}</p>{/if}
-						<ul>
-							{#each explanation.parts as part, index (index)}<PartPill {part} {oncharacter} />{/each}
-						</ul>
-					</div>
-					<p class="prose" lang="de">
-						{#each explanation.prose as piece, index (index)}{#if piece.kind === 'text'}{piece.text}{:else if piece.kind === 'pinyin'}<span
-									class="pinyin"
-								>
-									{piece.text}
-								</span>{:else if piece.target}<button
-									class={['link', piece.kind]}
-									lang={piece.kind === 'glyph' ? 'zh' : undefined}
-									onclick={() => piece.target && oncharacter(piece.target)}
-								>
-									{piece.text}
-								</button>{:else}<span class={piece.kind} lang={piece.kind === 'glyph' ? 'zh' : undefined}>
-									{piece.text}
-								</span>{/if}{/each}
-					</p>
-				</article>
-			{:else}
-				<p class="none">Guder does not explain <span lang="zh">{character.simplified}</span></p>
-			{/if}
+	<Shutter
+		show={explanation}
+		painted={missing ? notice : zhu}
+		says={missing ? 'No entry for this character' : undefined}
+		{onback}
+		{onforward}
+	>
+		{#snippet children(explanation)}
+			<article>
+				<div class="plate">
+					{#each explanation.drawings as drawing (drawing.glyph)}<Glyph {...drawing} />{/each}
+				</div>
+				<div class="facts">
+					<dl lang="de">
+						{#each explanation.readings as { pinyin, gloss }, index (index)}
+							<dt>{pinyin}</dt>
+							<dd>{gloss ?? ''}</dd>
+						{/each}
+					</dl>
+					{#if explanation.nature}<p class="nature" lang="de">{explanation.nature}</p>{/if}
+					<ul>
+						{#each explanation.parts as part, index (index)}<PartPill {part} {oncharacter} />{/each}
+					</ul>
+				</div>
+				<p class="prose" lang="de">
+					{#each explanation.prose as piece, index (index)}{#if piece.kind === 'text'}{piece.text}{:else if piece.kind === 'pinyin'}<span
+								class="pinyin"
+							>
+								{piece.text}
+							</span>{:else if piece.target}<button
+								class={['link', piece.kind]}
+								lang={piece.kind === 'glyph' ? 'zh' : undefined}
+								onclick={() => piece.target && oncharacter(piece.target)}
+							>
+								{piece.text}
+							</button>{:else}<span class={piece.kind} lang={piece.kind === 'glyph' ? 'zh' : undefined}>
+								{piece.text}
+							</span>{/if}{/each}
+				</p>
+			</article>
 		{/snippet}
 	</Shutter>
 </section>
@@ -150,10 +158,5 @@
 	.prose .number {
 		font-size: 0.8em;
 		white-space: nowrap;
-	}
-	.none {
-		margin: 0;
-		padding: var(--goods-block) var(--goods-inline);
-		color: var(--muted);
 	}
 </style>

@@ -25,6 +25,18 @@ describe('Trail', () => {
 		expect(first.back()).toBe(first);
 	});
 
+	it('passes over the steps that do not count', () => {
+		const counts = (step: string) => step !== '鳄';
+		const trail = new Trail(['鳄']).walk('清').walk('鳄').walk('鳄').walk('青').walk('鳄');
+		const back = trail.back(counts);
+		expect(back.current).toBe('青');
+		expect(back.forward(counts)).toBe(back);
+		const first = back.back(counts);
+		expect(first.current).toBe('清');
+		expect(first.back(counts)).toBe(first);
+		expect(first.forward(counts).current).toBe('青');
+	});
+
 	it('drops the steps that followed when a new one is taken', () => {
 		const trail = new Trail(['清']).walk('青').walk('生').back().back().walk('水');
 		expect(trail.current).toBe('水');

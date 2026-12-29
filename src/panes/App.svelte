@@ -249,12 +249,16 @@
 		return { segments, bands };
 	}
 
+	function isExplained({ character }: Focus): boolean {
+		return library?.chars.explain(character) !== undefined;
+	}
+
 	function goBack(): void {
-		trail = trail.back();
+		trail = trail.back(isExplained);
 	}
 
 	function goForward(): void {
-		trail = trail.forward();
+		trail = trail.forward(isExplained);
 	}
 
 	function chooseCharacter(chosen: Character, current = focus?.current): void {

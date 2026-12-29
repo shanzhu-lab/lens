@@ -6,32 +6,45 @@
 	interface Props {
 		/** What is on show, or undefined to keep the shutter closed. It closes before anything else is shown. */
 		show: Shown | undefined;
-		/** The address of the picture of the shutter. */
+		/** The address of the picture of the shutter. It changes while the shutter is open. */
 		painted: string;
+		/** What the picture says, if it says anything. */
+		says?: string | undefined;
 		/** Goes to what was looked at before, on a swipe to the right. */
 		onback: () => void;
 		/** Goes to what was looked at after, once gone back, on a swipe to the left. */
 		onforward: () => void;
 		children: Snippet<[Shown]>;
 	}
-	let { show, painted, onback, onforward, children }: Props = $props();
+	let { show, painted, says, onback, onforward, children }: Props = $props();
 
 	let shown = $state.raw<Shown>();
+	let picture = $state(untrack(() => painted));
 	let closed = $state(true);
 	let curtain: HTMLElement;
 
 	$effect(() => {
-		const next = show;
+		const [next, painting] = [show, painted];
 		const change = new AbortController();
-		untrack(() => void turnTo(next, change.signal));
+		untrack(() => void turnTo(next, painting, change.signal));
 		return () => change.abort();
 	});
 
-	async function turnTo(next: Shown | undefined, signal: AbortSignal): Promise<void> {
+	/** Closes or opens the shutter, and waits until it has moved. */
+	async function move(down: boolean): Promise<void> {
+		closed = down;
+		await tick();
+		await Promise.allSettled(curtain.getAnimations().map(({ finished }) => finished));
+	}
+
+	async function turnTo(next: Shown | undefined, painting: string, signal: AbortSignal): Promise<void> {
+		if (closed && next === undefined && painting !== picture) {
+			await move(false);
+			if (signal.aborted) return;
+		}
+		if (!closed) picture = painting;
 		if (next !== shown) {
-			closed = true;
-			await tick();
-			await Promise.allSettled(curtain.getAnimations().map(({ finished }) => finished));
+			await move(true);
 			if (signal.aborted) return;
 			shown = next;
 			await tick();
@@ -49,7 +62,14 @@
 	{#if shown !== undefined}
 		{#key shown}<div class="goods">{@render children(shown)}</div>{/key}
 	{/if}
-	<div class={['curtain', { closed }]} bind:this={curtain} style:--painted="url({painted})"></div>
+	<div
+		class={['curtain', { closed }]}
+		bind:this={curtain}
+		style:--painted="url({picture})"
+		role="img"
+		aria-label={says}
+		aria-hidden={!closed || !says}
+	></div>
 </div>
 
 <style>

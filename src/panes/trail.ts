@@ -19,13 +19,17 @@ export class Trail<Step> {
 		return new Trail([...this.#steps.slice(0, this.#at + 1), step]);
 	}
 
-	/** Goes to the step before, or stays at the first. */
-	back(): Trail<Step> {
-		return this.#at > 0 ? new Trail(this.#steps, this.#at - 1) : this;
+	/** Goes to the nearest step before that counts, or stays if there is none. */
+	back(counts: (step: Step) => boolean = () => true): Trail<Step> {
+		return this.#goTo(this.#steps.findLastIndex((step, place) => place < this.#at && counts(step)));
 	}
 
-	/** Goes to the step after, or stays at the last. */
-	forward(): Trail<Step> {
-		return this.#at < this.#steps.length - 1 ? new Trail(this.#steps, this.#at + 1) : this;
+	/** Goes to the nearest step after that counts, or stays if there is none. */
+	forward(counts: (step: Step) => boolean = () => true): Trail<Step> {
+		return this.#goTo(this.#steps.findIndex((step, place) => place > this.#at && counts(step)));
+	}
+
+	#goTo(place: number): Trail<Step> {
+		return place < 0 ? this : new Trail(this.#steps, place);
 	}
 }
