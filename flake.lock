@@ -24,14 +24,42 @@
         "url": "https://huggingface.co/snowfluke/ppu-paddle-ocr-models/resolve/b703cc4d45acb2fd6efa0f1de1abc2c6d2938730/recognition/ppocrv6_tiny_dict.txt"
       }
     },
-    "chars-makemeahanzi": {
+    "chars-guder": {
       "inputs": {
+        "chars-makemeahanzi": [
+          "chars-makemeahanzi"
+        ],
         "crane": "crane",
-        "makemeahanzi": "makemeahanzi",
         "nixpkgs": [
           "nixpkgs"
         ],
         "rust-overlay": "rust-overlay",
+        "treefmt-nix": [
+          "treefmt-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798558094,
+        "narHash": "sha256-e8iuLXHyDJrElcbI5HCGqGQn2CFOOX4u3v8RvvSa3l0=",
+        "owner": "shanzhu-lab",
+        "repo": "chars-guder",
+        "rev": "965ed7b101578606d23ca0dfb12b14aaba45109c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "shanzhu-lab",
+        "repo": "chars-guder",
+        "type": "github"
+      }
+    },
+    "chars-makemeahanzi": {
+      "inputs": {
+        "crane": "crane_2",
+        "makemeahanzi": "makemeahanzi",
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-overlay": "rust-overlay_2",
         "treefmt-nix": [
           "treefmt-nix"
         ]
@@ -110,6 +138,21 @@
         "type": "github"
       }
     },
+    "crane_5": {
+      "locked": {
+        "lastModified": 1797626930,
+        "narHash": "sha256-nyuiKlVSUR0uSPxoChkjRiOyr9zib9OAqIDFeCLYntU=",
+        "owner": "ipetkov",
+        "repo": "crane",
+        "rev": "d34be037e76a38deabf3b0e5605781e667f806f0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipetkov",
+        "repo": "crane",
+        "type": "github"
+      }
+    },
     "detection-small": {
       "flake": false,
       "locked": {
@@ -136,13 +179,13 @@
     },
     "dict-cedict": {
       "inputs": {
-        "crane": "crane_2",
+        "crane": "crane_3",
         "nixpkgs": [
           "nixpkgs"
         ],
         "pyproject-build-systems": "pyproject-build-systems",
         "pyproject-nix": "pyproject-nix",
-        "rust-overlay": "rust-overlay_2",
+        "rust-overlay": "rust-overlay_3",
         "treefmt-nix": [
           "treefmt-nix"
         ],
@@ -164,14 +207,14 @@
     },
     "dict-handedict": {
       "inputs": {
-        "crane": "crane_3",
+        "crane": "crane_4",
         "handedict": "handedict",
         "nixpkgs": [
           "nixpkgs"
         ],
         "pyproject-build-systems": "pyproject-build-systems_2",
         "pyproject-nix": "pyproject-nix_2",
-        "rust-overlay": "rust-overlay_3",
+        "rust-overlay": "rust-overlay_4",
         "treefmt-nix": [
           "treefmt-nix"
         ],
@@ -367,6 +410,7 @@
       "inputs": {
         "characters-small": "characters-small",
         "characters-tiny": "characters-tiny",
+        "chars-guder": "chars-guder",
         "chars-makemeahanzi": "chars-makemeahanzi",
         "detection-small": "detection-small",
         "detection-tiny": "detection-tiny",
@@ -382,7 +426,7 @@
     "rust-overlay": {
       "inputs": {
         "nixpkgs": [
-          "chars-makemeahanzi",
+          "chars-guder",
           "nixpkgs"
         ]
       },
@@ -403,7 +447,7 @@
     "rust-overlay_2": {
       "inputs": {
         "nixpkgs": [
-          "dict-cedict",
+          "chars-makemeahanzi",
           "nixpkgs"
         ]
       },
@@ -424,7 +468,7 @@
     "rust-overlay_3": {
       "inputs": {
         "nixpkgs": [
-          "dict-handedict",
+          "dict-cedict",
           "nixpkgs"
         ]
       },
@@ -443,6 +487,27 @@
       }
     },
     "rust-overlay_4": {
+      "inputs": {
+        "nixpkgs": [
+          "dict-handedict",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797752985,
+        "narHash": "sha256-7OztTGEjvu6ZBxzPvShvTuGO+hN85R8HHRMrDNWEkFQ=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "61811966f23788444354669db4eaaa843e5a45fb",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "rust-overlay_5": {
       "inputs": {
         "nixpkgs": [
           "sentence-roles",
@@ -465,11 +530,11 @@
     },
     "sentence-roles": {
       "inputs": {
-        "crane": "crane_4",
+        "crane": "crane_5",
         "nixpkgs": [
           "nixpkgs"
         ],
-        "rust-overlay": "rust-overlay_4",
+        "rust-overlay": "rust-overlay_5",
         "treefmt-nix": [
           "treefmt-nix"
         ]

@@ -6,7 +6,7 @@
 */
 
 /**
- * The role Guder gives a part.
+ * The role of a part.
  */
 export type Role = ("signifikum" | "phonetikum" | "komponente")
 /**
@@ -34,7 +34,7 @@ export interface Character {
  */
 char: string
 /**
- * The components, Guder's in his order, then those the review adds and
+ * The components, Guder's in his order, with those the review adds and
  * the parts only the glyph shows.
  */
 components: Component[]
@@ -158,7 +158,7 @@ older?: (string | null)
  */
 reading?: (string | null)
 /**
- * Guder's roles, in his order.
+ * Its roles, Guder's in his order, or the review's where he gives none.
  */
 roles: Role[]
 /**
@@ -320,7 +320,7 @@ parent: string
  */
 reading?: (string | null)
 /**
- * Guder's roles, in his order.
+ * Its roles, Guder's in his order, or the review's where he gives none.
  */
 roles: Role[]
 /**

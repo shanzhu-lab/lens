@@ -1,7 +1,6 @@
 node_modules/
 dist/
 static/
-vendor/
 /trial/
 src/chars/guder.ts
 package-lock.json

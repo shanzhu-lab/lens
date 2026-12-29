@@ -1,6 +1,6 @@
 /**
  * Collects in `static/` what Lens serves beside its code:
- * the models, datasets and rules its flake pins, and the build of `chars-guder` in `vendor/`, each with its notice and licenses.
+ * the models, datasets and rules its flake pins, each with its notice and licenses.
  */
 import { execFile } from 'node:child_process';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -57,11 +57,11 @@ function cutOutlines({ meta, characters }: MakeMeAHanzi, guder: Guder, day: stri
 	return { meta: { ...meta, notice: `${meta.notice} ${change}` }, characters: Object.fromEntries(kept) };
 }
 
-const guder = join(root, 'vendor/chars-guder');
-const [models, handedict, cedict, makemeahanzi, sentenceRoles] = await Promise.all([
+const [models, handedict, cedict, guder, makemeahanzi, sentenceRoles] = await Promise.all([
 	build('.#models'),
 	build('.#dict-handedict'),
 	build('.#dict-cedict'),
+	build('.#chars-guder'),
 	build('.#chars-makemeahanzi'),
 	build('.#sentence-roles')
 ]);

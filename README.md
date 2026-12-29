@@ -19,14 +19,12 @@
 
 Open [shanzhu.de/lens](https://shanzhu.de/lens/) in the browser of the phone and add it to the Home Screen. It is developed for Safari on the iPhone. The first start asks before it downloads the models and dictionaries, about 46 MB, and opens once they are loaded. They are then stored on the phone, and later starts read them from there.
 
-It is built from these datasets:
+It is built from these datasets, which are pinned in `flake.lock`:
 
-| Dataset                                                                 | Pinned by             |
-| ----------------------------------------------------------------------- | --------------------- |
-| [chars-guder](https://github.com/shanzhu-lab/chars-guder)               | `vendor/chars-guder/` |
-| [chars-makemeahanzi](https://github.com/shanzhu-lab/chars-makemeahanzi) | `flake.lock`          |
-| [dict-handedict](https://github.com/shanzhu-lab/dict-handedict)         | `flake.lock`          |
-| [dict-cedict](https://github.com/shanzhu-lab/dict-cedict)               | `flake.lock`          |
+- [chars-guder](https://github.com/shanzhu-lab/chars-guder)
+- [chars-makemeahanzi](https://github.com/shanzhu-lab/chars-makemeahanzi)
+- [dict-handedict](https://github.com/shanzhu-lab/dict-handedict)
+- [dict-cedict](https://github.com/shanzhu-lab/dict-cedict)
 
 The text is recognized by [PP-OCRv6](https://huggingface.co/snowfluke/ppu-paddle-ocr-models), whose models are pinned in `flake.lock` too. The parts of a sentence are marked by [sentence-roles](https://github.com/shanzhu-lab/sentence-roles), which is pinned there as well.
 

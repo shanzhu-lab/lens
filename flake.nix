@@ -21,6 +21,14 @@
         treefmt-nix.follows = "treefmt-nix";
       };
     };
+    chars-guder = {
+      url = "github:shanzhu-lab/chars-guder";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        treefmt-nix.follows = "treefmt-nix";
+        chars-makemeahanzi.follows = "chars-makemeahanzi";
+      };
+    };
     chars-makemeahanzi = {
       url = "github:shanzhu-lab/chars-makemeahanzi";
       inputs = {
@@ -103,10 +111,7 @@
             };
           };
           settings.formatter.dprint.options = [ "--no-gitignore" ];
-          settings.global.excludes = [
-            "package-lock.json"
-            "vendor/*"
-          ];
+          settings.global.excludes = [ "package-lock.json" ];
         };
 
       linkNodeModules =
@@ -126,6 +131,7 @@
       packages = forAllSystems (pkgs: {
         dict-handedict = inputs.dict-handedict.packages.${pkgs.stdenv.hostPlatform.system}.full;
         dict-cedict = inputs.dict-cedict.packages.${pkgs.stdenv.hostPlatform.system}.full;
+        chars-guder = inputs.chars-guder.packages.${pkgs.stdenv.hostPlatform.system}.default;
         chars-makemeahanzi = inputs.chars-makemeahanzi.packages.${pkgs.stdenv.hostPlatform.system}.default;
         sentence-roles = inputs.sentence-roles.packages.${pkgs.stdenv.hostPlatform.system}.web;
         models = pkgs.linkFarm "lens-models" {

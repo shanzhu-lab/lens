@@ -17,9 +17,3 @@ path = "notices/**"
 precedence = "override"
 SPDX-FileCopyrightText = "Microsoft Corporation"
 SPDX-License-Identifier = "MIT"
-
-[[annotations]]
-path = ["vendor/chars-guder/characters.json", "vendor/chars-guder/signifika.json", "vendor/chars-guder/NOTICE.md"]
-precedence = "override"
-SPDX-FileCopyrightText = ["Andreas Guder", "2026 Adrian Hill"]
-SPDX-License-Identifier = "CC-BY-SA-4.0"

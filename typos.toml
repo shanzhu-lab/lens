@@ -1,5 +1,5 @@
 [files]
-extend-exclude = ["notices/", "vendor/", "LICENSES/", "LICENSE-*", "package-lock.json"]
+extend-exclude = ["notices/", "LICENSES/", "LICENSE-*", "package-lock.json"]
 
 [default.extend-words]
 Ein = "Ein"

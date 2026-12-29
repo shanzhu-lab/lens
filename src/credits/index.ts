@@ -44,6 +44,7 @@ export const data: Credit[] = [
 		source: 'https://blogs.fu-berlin.de/andreasguder-hanzi/2000-schriftzeichen-etymographien/',
 		license: 'CC-BY-SA-4.0',
 		change: 'split into one entry per character, with parts and strokes added',
+		repository: `${organization}/chars-guder`,
 		notice: 'chars-guder'
 	},
 	{

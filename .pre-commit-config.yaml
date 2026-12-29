@@ -1,4 +1,4 @@
-exclude: ^(package-lock\.json|(notices|vendor|LICENSES)/.*|LICENSE-.*)$
+exclude: ^(package-lock\.json|(notices|LICENSES)/.*|LICENSE-.*)$
 repos:
   - repo: builtin
     hooks:
