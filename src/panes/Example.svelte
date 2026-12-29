@@ -14,7 +14,7 @@
 	{#each stretches as { text, place, role, over }, index (index)}{#if role && over}<span class="banded">
 				<span>{@render row(over)}</span>
 				<RoleLabel {role} />
-			</span>{:else if place !== undefined}<button onclick={() => onword(place)}>
+			</span>{:else if place !== undefined}<button class="link" onclick={() => onword(place)}>
 				{text}
 			</button>{:else}{text}{/if}{/each}
 {/snippet}
@@ -27,20 +27,15 @@
 	}
 	.banded {
 		display: inline-grid;
+		gap: 0.15rem;
 		max-width: 100%;
 		margin: 0 0.05rem 0.15rem;
 		text-align: center;
 	}
 	.banded .banded {
-		margin-bottom: 0.1rem;
+		margin-bottom: 0;
 	}
 	button {
-		display: inline;
-		margin: 0 0.08em;
-		padding: 0 0.16em;
-		border-radius: 0.4rem;
-		background: color-mix(in srgb, var(--dough) 16%, transparent);
-		user-select: text;
-		-webkit-user-select: text;
+		padding: 0 0.15em;
 	}
 </style>

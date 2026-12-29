@@ -104,6 +104,14 @@ a {
 	color: var(--lump-ink, var(--ink));
 }
 
+.link {
+	display: inline;
+	text-decoration: underline dotted 2px var(--pick);
+	text-underline-offset: 0.2rem;
+	user-select: text;
+	-webkit-user-select: text;
+}
+
 :lang(zh) {
 	font-family: var(--font-hanzi);
 }

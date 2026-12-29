@@ -47,7 +47,7 @@
 								>
 									{piece.text}
 								</span>{:else if piece.target}<button
-									class={piece.kind}
+									class={['link', piece.kind]}
 									lang={piece.kind === 'glyph' ? 'zh' : undefined}
 									onclick={() => piece.target && oncharacter(piece.target)}
 								>
@@ -147,21 +147,9 @@
 		font-size: 1.08em;
 		line-height: 1;
 	}
-	.prose button {
-		display: inline;
-		text-decoration: underline dotted var(--accent);
-		text-decoration-thickness: 1.5px;
-		text-underline-offset: 0.2em;
-	}
 	.prose .number {
 		font-size: 0.8em;
 		white-space: nowrap;
-	}
-	.prose button.number {
-		padding: 0 0.4em;
-		border-radius: 1em;
-		background: color-mix(in srgb, var(--accent) 14%, transparent);
-		text-decoration: none;
 	}
 	.none {
 		margin: 0;
