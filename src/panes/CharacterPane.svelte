@@ -155,8 +155,4 @@
 		font-size: 1.08em;
 		line-height: 1;
 	}
-	.prose .number {
-		font-size: 0.8em;
-		white-space: nowrap;
-	}
 </style>

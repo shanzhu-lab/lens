@@ -134,6 +134,14 @@ describe.skipIf(!existsSync(new URL('../static/data', import.meta.url)))('the da
 		}
 	});
 
+	it('explain characters without the frequency numbers', () => {
+		for (const { char } of guder.characters) {
+			const explanation = chars.explain({ simplified: char, traditional: char })!;
+			const glosses = explanation.readings.map(({ gloss }) => gloss ?? '');
+			expect([...glosses, ...explanation.prose.map(({ text }) => text)].join('')).not.toMatch(/Nr[.,]\s?\d/);
+		}
+	});
+
 	it('lead from a character to its parts', () => {
 		const parts = chars.explain({ simplified: '休', traditional: '休' })?.parts;
 		expect(parts?.map(({ glyph, target }: Part) => [glyph, target?.simplified])).toEqual([

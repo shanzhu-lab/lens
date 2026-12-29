@@ -1,6 +1,7 @@
 import type { Character } from '../character';
 import { load } from '../load';
 import type { Character as Entry, Characters, Component, Role as GuderRole, Subcomponent } from './guder';
+import { withoutNumbers } from './numbers';
 import { proseOf, type Prose } from './prose';
 
 export type { Prose } from './prose';
@@ -81,7 +82,6 @@ export class Chars {
 	readonly #outlines: Record<string, string[]>;
 	readonly #bySimplified = new Map<string, Entry>();
 	readonly #byTraditional = new Map<string, Entry>();
-	readonly #byRank = new Map<number, Entry>();
 
 	constructor(guder: Characters, outlines: Outlines) {
 		for (const { meta } of [guder, outlines]) {
@@ -90,7 +90,6 @@ export class Chars {
 		this.#outlines = outlines.characters;
 		for (const entry of guder.characters) {
 			this.#bySimplified.set(entry.char, entry);
-			this.#byRank.set(entry.rank, entry);
 			if (entry.traditional) this.#byTraditional.set(entry.traditional, entry);
 		}
 	}
@@ -108,16 +107,13 @@ export class Chars {
 		if (!entry) return undefined;
 		return {
 			drawings: this.#drawingsOf(entry, character),
-			readings: entry.readings.map(({ pinyin, gloss }) => ({ pinyin, gloss: gloss ?? undefined })),
+			readings: entry.readings.map(({ pinyin, gloss }) => ({
+				pinyin,
+				gloss: gloss ? withoutNumbers(gloss) : undefined
+			})),
 			nature: natureOf(entry),
 			parts: this.#partsOf(entry),
-			prose: proseOf(entry.text, {
-				glyph: (glyph) => this.#targetOf([glyph], entry),
-				rank: (rank) => {
-					const target = this.#byRank.get(rank);
-					return target && target !== entry ? characterOf(target) : undefined;
-				}
-			})
+			prose: proseOf(withoutNumbers(entry.text), (glyph) => this.#targetOf([glyph], entry))
 		};
 	}
 
