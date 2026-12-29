@@ -33,8 +33,8 @@
 			<canvas {@attach keepDrawn({ patty: 'cream' })} aria-hidden="true"></canvas>
 			<h1>Shanzhu Lens</h1>
 			<p>
-				Shanzhu Lens reads Chinese text on your device, so your pictures never leave it. For this it downloads its
-				models and dictionaries once, about {megabytes} MB, and stores them on this device.
+				Shanzhu Lens reads Chinese text on your device, so your pictures never leave it. To do this, it downloads its
+				models and dictionaries once (about {megabytes} MB) and stores them on your device.
 			</p>
 			{#if kit}
 				<p class="note" role="status">{kit.note}</p>

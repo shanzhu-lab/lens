@@ -185,7 +185,7 @@
 				<Key name="camera" />
 			</button>
 		{/if}
-		<button class="round" aria-label="Write a text" onclick={write} {@attach squish}><Key name="text" /></button>
+		<button class="round" aria-label="Type text" onclick={write} {@attach squish}><Key name="text" /></button>
 		{#if text !== undefined}
 			<button
 				class={['round', 'clear', { empty: text === '' }]}

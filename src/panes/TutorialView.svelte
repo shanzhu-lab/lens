@@ -30,7 +30,7 @@
 				{#if status}
 					{@render status()}
 				{:else}
-					<p><span class="narrow"><Arrow shape="leftAndDown" /></span>Tap or select multiple<br />words by dragging</p>
+					<p><span class="narrow"><Arrow shape="leftAndDown" /></span>Tap a word, or draw<br />to select several</p>
 				{/if}
 			</div>
 			<div class="words">

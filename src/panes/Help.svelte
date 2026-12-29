@@ -3,7 +3,7 @@
 		data,
 		deployed,
 		impressum,
-		libraries,
+		licenses,
 		loadLicense,
 		loadNotice,
 		loadSoftware,
@@ -22,8 +22,6 @@
 		open: boolean;
 	}
 	let { open = $bindable() }: Props = $props();
-
-	const licenses = [...new Set([...data, ...models].map(({ license }) => license))];
 
 	function closeOnEscape({ key }: KeyboardEvent): void {
 		if (key === 'Escape') open = false;
@@ -54,11 +52,11 @@
 {/snippet}
 
 {#snippet credit({ title, author, source, license, change, repository, notice }: Credit)}
-	<li>
+	<p>
 		{@render link(source, title)} by {author}, {license}: {change}.
 		{#if repository}Built in {@render link(repository, nameOf(repository))}.{/if}
-		{#if notice}{@render text('Notice', () => loadNotice(notice))}{/if}
-	</li>
+	</p>
+	{#if notice}{@render text('Notice', () => loadNotice(notice))}{/if}
 {/snippet}
 
 <button
@@ -76,67 +74,58 @@
 		<article aria-label="Help and credits" {...hole}>
 			<header><h1>Shanzhu Lens</h1></header>
 			<div class="content">
+				<aside class="warning" role="note" aria-labelledby="warning">
+					<h2 id="warning">Warning</h2>
+					<p>
+						Shanzhu Lens is a personal project with known errors. Please don't rely on it for anything important. It is
+						provided as is, without warranty or liability.
+					</p>
+				</aside>
 				<p>
 					Shanzhu Lens explains the Chinese characters around you. Its purpose is not to translate, but to help you
-					learn to read. Point it at a sign, a menu or a page, and tap a word, or drag to select entire sentences.
+					learn to read.
 				</p>
 				<ul>
-					<li>Take a picture, open one, or write a text.</li>
-					<li>Tap a word, or paint over characters with one finger to select them all.</li>
-					<li>Pinch to zoom, and drag with two fingers to move.</li>
-					<li>In a text, tap to edit it, and drag over characters to select them.</li>
-					<li>Tap T on a picture to open its text and correct what was misread.</li>
-					<li>Pick a character of the selection, and tap its parts to walk on.</li>
-					<li>Open the examples of a word, and tap a word in them to look it up.</li>
-					<li>Swipe right over the word or the character to go back, and left to go forward.</li>
+					<li>Take or open a picture, or type text.</li>
+					<li>Pinch the picture to zoom, and drag with two fingers to move around.</li>
+					<li>In the picture, tap a word to select it, or draw to select several.</li>
+					<li>Below the picture, tap words / characters to look them up.</li>
+					<li>In the dictionary and character entries, swipe left and right to go forward and backward.</li>
 				</ul>
 				<p>
-					A part gives its character the <b class="meaning">meaning</b>, the <b class="sound">sound</b>,
-					<b class="both">both</b> or <b class="neither">neither</b>.
-				</p>
-				<p>
-					Under the sentences of a text, under one you drag over in a picture, and under the examples of a word, are
-					their parts: the subject (subj), predicate (pred) and object (obj), what modifies a noun (attr) or a verb
-					(adv), and the complement (comp). A pivot is the object of one verb and the subject of the next. The parts are
-					found by rules, which leave out what they do not settle and are sometimes wrong.
+					The color of a part shows what it contributes to the character: <b class="meaning">meaning</b>,
+					<b class="sound">sound</b>, <b class="both">both</b> or <b class="neither">neither</b>.
 				</p>
 				<p class="privacy">
-					<strong>
-						Your pictures and texts are never uploaded and never stored. Text is recognized on your device.
-					</strong>
+					<strong>Your pictures and text are never uploaded or stored. Text recognition runs on your device.</strong>
 				</p>
 
 				<section class="install">
 					<h2>Install</h2>
-					<p>Put Shanzhu Lens on your Home Screen to open it like an app, full screen and without a connection.</p>
+					<p>Add Shanzhu Lens to your Home Screen to use it like an app, in full screen and offline.</p>
 					<ul>
 						<li>
-							<b>iPhone and iPad</b>: in Safari, tap Share, then <b>Add to Home Screen</b>. Share may be behind the
-							<kbd>⋯</kbd> button, and Add to Home Screen behind <b>View More</b>.
+							<b>iPhone and iPad</b>: in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. If you don't see
+							Share, tap <kbd>⋯</kbd> first. If you don't see Add to Home Screen, tap <b>View More</b>.
 						</li>
 						<li><b>Android</b>: in Chrome, tap <kbd>⋮</kbd>, then <b>Add to Home screen</b> or <b>Install app</b>.</li>
 					</ul>
-					<p>Then open it from there once with a connection and let it load. After that it works without one.</p>
+					<p>
+						Then open it from there once while you are online and let it finish loading. After that, it works offline.
+					</p>
 				</section>
 
 				<h2>Data and Acknowledgements</h2>
-				<ul>
-					{#each data as dataset (dataset.title)}{@render credit(dataset)}{/each}
-				</ul>
+				{#each data as dataset (dataset.title)}{@render credit(dataset)}{/each}
 				<p>
-					The source code of Shanzhu Lens is at {@render link(sourceCode, 'github.com/shanzhu-lab/lens')}, and the
-					public projects of Shanzhu are at {@render link(organization, 'github.com/shanzhu-lab')}.
+					The source code of Shanzhu Lens is at {@render link(sourceCode, 'github.com/shanzhu-lab/lens')}. Shanzhu's
+					other public projects are at {@render link(organization, 'github.com/shanzhu-lab')}.
 				</p>
 				<h2>Models</h2>
-				<ul>
-					{#each models as model (model.title)}{@render credit(model)}{/each}
-				</ul>
+				{#each models as model (model.title)}{@render credit(model)}{/each}
 				<h2>Licenses</h2>
 				{#each licenses as license (license)}{@render text(license, () => loadLicense(license))}{/each}
 				<h2>Software</h2>
-				<ul>
-					{#each libraries as library (library.title)}{@render credit(library)}{/each}
-				</ul>
 				{#await loadSoftware() then packages}
 					{#each packages as { name, version, license, text: terms } (name)}
 						{@render text(`${name} ${version}, ${license}`, () => Promise.resolve(terms))}
@@ -146,7 +135,7 @@
 				{/await}
 				<h2>FAQ</h2>
 				<details>
-					<summary><span>Why does the page look like modeling clay?</span></summary>
+					<summary><span>Why does the app look like modeling clay?</span></summary>
 					<p>Why not?</p>
 				</details>
 				<footer>
@@ -154,7 +143,15 @@
 						<p>
 							Last deployed
 							<time datetime={deployed.toISOString()}>
-								{deployed.toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' })}
+								{deployed.toLocaleString('en-GB', {
+									year: 'numeric',
+									month: 'short',
+									day: 'numeric',
+									hour: '2-digit',
+									minute: '2-digit',
+									timeZone: 'Europe/Berlin',
+									timeZoneName: 'short'
+								})}
 							</time>
 						</p>
 					{/if}
@@ -251,6 +248,20 @@
 		.install {
 			display: none;
 		}
+	}
+	.warning {
+		margin-top: 0.4rem;
+		padding: 0.6rem 0.8rem;
+		border: 1.5px solid var(--neither);
+		border-radius: var(--kneaded);
+		background: var(--plate);
+	}
+	.warning h2 {
+		margin: 0;
+		color: var(--neither);
+	}
+	.warning p {
+		margin: 0.2rem 0 0;
 	}
 	.privacy {
 		padding: 0.6rem 0.8rem;
