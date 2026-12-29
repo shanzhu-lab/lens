@@ -20,6 +20,12 @@ const cedict = `#! schema=1
 卡拉OK 卡拉OK [ka3 la1 O K] /karaoke/
 # 2.10
 薄荷茶 薄荷茶 [bo4 he5] /mint tea/
+# 5.90
+道 道 [dao4] /way/
+# 5.90
+藏 藏 [zang4] /storehouse/
+# 0.00
+道藏 道藏 [Dao4 zang4] /Daoist scripture/
 `;
 const words = new Words(handedict, cedict);
 
@@ -42,6 +48,25 @@ describe('Words', () => {
 
 	it('gives no pinyin if the entry does not have a syllable for each character', () => {
 		expect(words.look('薄荷茶').characters.map(({ pinyin }) => pinyin)).toEqual([undefined, undefined, undefined]);
+	});
+
+	it('keeps a headword that a sense refers to in one piece', () => {
+		const chineseIn = (sense: string) =>
+			words.splitSense(sense).flatMap(({ text, start, chinese }) => (chinese ? [[start, text]] : []));
+		expect(chineseIn('CL:後|后[hòu]')).toEqual([
+			[3, '後'],
+			[5, '后']
+		]);
+		expect(chineseIn('see 道藏[Dào zàng] or 卡拉OK')).toEqual([
+			[4, '道藏'],
+			[20, '卡拉OK']
+		]);
+		expect(chineseIn('the way 道藏后 leads')).toEqual([
+			[8, '道'],
+			[9, '藏'],
+			[10, '后']
+		]);
+		expect(chineseIn('mint tea')).toEqual([]);
 	});
 
 	it('has no headword for a word without an entry', () => {

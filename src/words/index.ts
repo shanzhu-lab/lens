@@ -6,6 +6,8 @@ import { CHINESE, Segmenter, type Segment } from './segment';
 export type { Entry, Example, Sense } from './cedict';
 export { CHINESE, type Segment } from './segment';
 
+const RUN = /[\s|[\](),;:]+|[^\s|[\](),;:]+/g;
+
 /** An entry with the dictionary it is from and the language it explains the word in. */
 export interface Lookup extends Entry {
 	dictionary: string;
@@ -53,7 +55,7 @@ export class Words {
 		this.#handedict = new Cedict(handedict);
 		this.#cedict = new Cedict(cedict);
 		this.#segmenter = new Segmenter(
-			(word) => this.#handedict.frequencyOf(word) ?? this.#cedict.frequencyOf(word),
+			(word) => this.#frequencyOf(word),
 			Math.max(this.#handedict.longest, this.#cedict.longest)
 		);
 	}
@@ -68,6 +70,18 @@ export class Words {
 	/** The segments of a text, its Chinese words and what stands between them. */
 	split(text: string): Segment[] {
 		return this.#segmenter.split(text);
+	}
+
+	/**
+	 * The segments of the text of a sense, as those of any text.
+	 * But a headword that stands alone between spaces, brackets and the like is one word, as the sense refers to its entry.
+	 */
+	splitSense(text: string): Segment[] {
+		return [...text.matchAll(RUN)].flatMap(({ 0: run, index }) =>
+			CHINESE.test(run) && this.#frequencyOf(run) !== undefined
+				? [{ text: run, start: index, chinese: true }]
+				: this.split(run).map((segment) => ({ ...segment, start: index + segment.start }))
+		);
 	}
 
 	/** What the dictionaries say of a word, under each headword HanDeDict first. */
@@ -90,5 +104,9 @@ export class Words {
 			characters: characters.map((character, index) => ({ ...character, pinyin: spoken[index] })),
 			headwords
 		};
+	}
+
+	#frequencyOf(word: string): number | undefined {
+		return this.#handedict.frequencyOf(word) ?? this.#cedict.frequencyOf(word);
 	}
 }

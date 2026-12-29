@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Word } from '../words';
+	import type { Segment, Word } from '../words';
 	import type { Sentence } from './bands';
 	import Example from './Example.svelte';
 	import Shutter from './Shutter.svelte';
@@ -8,8 +8,12 @@
 	interface Props {
 		/** The word that is explained. */
 		word: Word | undefined;
+		/** Splits the text of a sense into the words it refers to and what stands between them. */
+		split: (sense: string) => Segment[];
 		/** Splits an example into words and finds the parts they play. */
 		read: (example: string) => Sentence;
+		/** Takes a word that a sense refers to. */
+		onreference: (word: string) => void;
 		/** Takes an example and the place of one of its words. */
 		onexample: (example: string, place: number) => void;
 		/** Goes to what was looked at before. */
@@ -17,7 +21,7 @@
 		/** Goes to what was looked at after, once gone back. */
 		onforward: () => void;
 	}
-	let { word, read, onexample, onback, onforward }: Props = $props();
+	let { word, split, read, onreference, onexample, onback, onforward }: Props = $props();
 </script>
 
 <section aria-label="Word">
@@ -37,9 +41,15 @@
 							<small class="lump">{dictionary}</small>
 						</h2>
 						<ol lang={language} class={{ single: senses.length === 1 }}>
-							{#each senses as { text, examples }, number (number)}
+							{#each senses as { text: sense, examples }, number (number)}
 								<li>
-									{text}
+									{#each split(sense) as { text: piece, start, chinese } (start)}{#if chinese && piece !== text}<button
+												class="link"
+												lang="zh"
+												onclick={() => onreference(piece)}
+											>
+												{piece}
+											</button>{:else}{piece}{/if}{/each}
 									{#if examples.length > 0}
 										<details>
 											<summary class="lump">{examples.length} ex.</summary>

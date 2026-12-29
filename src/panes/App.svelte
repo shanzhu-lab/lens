@@ -31,6 +31,8 @@
 		run?: Run;
 		/** The example of the dictionary. */
 		example?: string;
+		/** The word that a sense of the dictionary refers to. */
+		reference?: string;
 	}
 
 	/** What is looked at: the selected words, the current one of them, and a character, which need not be one of it. */
@@ -192,9 +194,13 @@
 	/** Looks at something else. Looking at the same again changes nothing, so no shutter moves. */
 	function look(next: Focus): void {
 		const { source, current, character } = focus ?? {};
-		const { place, line, run, example } = next.source;
+		const { place, line, run, example, reference } = next.source;
 		const inPlace =
-			source?.place === place && source?.line === line && source?.run === run && source?.example === example;
+			source?.place === place &&
+			source?.line === line &&
+			source?.run === run &&
+			source?.example === example &&
+			source?.reference === reference;
 		if (inPlace && current === next.current && character && isSameCharacter(character, next.character)) return;
 		trail = trail.walk(next);
 	}
@@ -211,6 +217,16 @@
 		const { segments, bands } = read(text);
 		const words = textsOf(segments);
 		if (words.length > 0) look(focusOf(library, words, source, bands));
+	}
+
+	function chooseReference(reference: string): void {
+		if (!library) throw new Error('There are no references before the dictionaries are loaded');
+		look(focusOf(library, [reference], { reference }));
+	}
+
+	function splitSense(sense: string): Segment[] {
+		if (!library) throw new Error('There are no senses before the dictionaries are loaded');
+		return library.words.splitSense(sense);
 	}
 
 	function chooseExample(example: string, place: number): void {
@@ -279,7 +295,15 @@
 				hint={cameraPane?.isFilming() ? 'Pinch to zoom' : undefined}
 				oncharacter={chooseCharacter}
 			/>
-			<WordPane {word} {read} onexample={chooseExample} onback={goBack} onforward={goForward} />
+			<WordPane
+				{word}
+				split={splitSense}
+				{read}
+				onreference={chooseReference}
+				onexample={chooseExample}
+				onback={goBack}
+				onforward={goForward}
+			/>
 		</div>
 		<CharacterPane {character} {explanation} oncharacter={chooseCharacter} onback={goBack} onforward={goForward} />
 	</div>
