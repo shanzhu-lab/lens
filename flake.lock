@@ -39,11 +39,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798558094,
-        "narHash": "sha256-e8iuLXHyDJrElcbI5HCGqGQn2CFOOX4u3v8RvvSa3l0=",
+        "lastModified": 1798710853,
+        "narHash": "sha256-srkSrqIsiH+vF7pVpIwebJmDz50xEsOqOPF9kAyj7X8=",
         "owner": "shanzhu-lab",
         "repo": "chars-guder",
-        "rev": "965ed7b101578606d23ca0dfb12b14aaba45109c",
+        "rev": "baee4f5f56107ae5198f751c5364471d037e9750",
         "type": "github"
       },
       "original": {
