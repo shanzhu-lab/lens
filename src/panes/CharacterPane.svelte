@@ -42,8 +42,12 @@
 				</div>
 				<div class="facts">
 					<dl lang="de">
-						{#each explanation.readings as { pinyin, gloss }, index (index)}
-							<dt>{pinyin}</dt>
+						{#each explanation.senses as { pinyin, label, gloss }, index (index)}
+							<dt>
+								{#each pinyin as syllable, place (place)}{place ? '\u00a0/ ' : ''}<span class="pinyin">
+										{syllable}
+									</span>{/each}{label ?? ''}
+							</dt>
 							<dd>{gloss ?? ''}</dd>
 						{/each}
 					</dl>
@@ -110,14 +114,17 @@
 	}
 	dl {
 		display: grid;
-		grid-template-columns: auto minmax(0, 1fr);
+		grid-template-columns: fit-content(45%) minmax(0, 1fr);
 		gap: 0 0.5rem;
 		align-items: baseline;
 		margin: 0;
 	}
 	dt {
-		color: var(--accent);
+		color: var(--muted);
 		font-size: var(--lead-size);
+	}
+	dt .pinyin {
+		color: var(--accent);
 		font-weight: 700;
 	}
 	dd {

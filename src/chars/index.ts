@@ -3,8 +3,10 @@ import { load } from '../load';
 import type { Character as Entry, Characters, Component, Role as GuderRole, Subcomponent } from './guder';
 import { withoutNumbers } from './numbers';
 import { proseOf, type Prose } from './prose';
+import { sensesOf, type Sense } from './senses';
 
 export type { Prose } from './prose';
+export type { Sense } from './senses';
 
 /** What a part does in its character: it gives the meaning, the sound, both, or neither. */
 export type Role = 'meaning' | 'sound' | 'both' | 'neither';
@@ -37,7 +39,7 @@ export interface Part {
 /** Guder's explanation of a character. */
 export interface Explanation {
 	drawings: Drawing[];
-	readings: { pinyin: string; gloss: string | undefined }[];
+	senses: Sense[];
 	nature: string | undefined;
 	parts: Part[];
 	prose: Prose[];
@@ -107,10 +109,7 @@ export class Chars {
 		if (!entry) return undefined;
 		return {
 			drawings: this.#drawingsOf(entry, character),
-			readings: entry.readings.map(({ pinyin, gloss }) => ({
-				pinyin,
-				gloss: gloss ? withoutNumbers(gloss) : undefined
-			})),
+			senses: sensesOf(entry.readings),
 			nature: natureOf(entry),
 			parts: this.#partsOf(entry),
 			prose: proseOf(withoutNumbers(entry.text), (glyph) => this.#targetOf([glyph], entry))
